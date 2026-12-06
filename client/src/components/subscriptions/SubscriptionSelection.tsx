@@ -1,7 +1,8 @@
 import { Button, H4, Radio, RadioGroup } from "@blueprintjs/core"
 import React, { useState } from "react"
 import styled from "styled-components"
-import { RaidSubscription, RaidSubscriptionResponse, UserCharacter } from "../../api"
+import type { RaidSubscription, UserCharacter } from "../../api"
+import { RaidSubscriptionResponse } from "../../api"
 import { raidSubscriptionResponseLabels } from "../../api/utils"
 import { ResponseIcon } from "../response-icons/ResponseIcon"
 import { SpecIcon } from "../spec-icons/SpecIcon"
@@ -62,7 +63,12 @@ export const SubscriptionSelection: React.FC<{
                         </Radio>
                     ))}
                 </RadioGroup>
-                <Button type="submit" intent="primary" text="Enregistrer" disabled={!selectedCharacter && !selectedResponse} />
+                <Button
+                    type="submit"
+                    intent="primary"
+                    text="Enregistrer"
+                    disabled={!selectedCharacter && !selectedResponse}
+                />
             </form>
         </>
     )

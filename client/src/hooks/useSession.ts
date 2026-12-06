@@ -1,5 +1,5 @@
 import { atom, useAtom } from "jotai"
-import { User, UserRole } from "../api"
+import type { User, UserRole } from "../api"
 import { client } from "../api/client"
 
 type Session = {

@@ -1,0 +1,41 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+    "formatter": {
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineEnding": "lf",
+        "lineWidth": 120
+    },
+    "javascript": {
+        "formatter": {
+            "trailingCommas": "es5",
+            "semicolons": "asNeeded",
+            "arrowParentheses": "asNeeded"
+        },
+        "jsxRuntime": "reactClassic"
+    },
+    "files": {
+        "includes": [
+            "**",
+            "!**/dist",
+            "!**/node_modules",
+            "!**/target",
+            "!**/target-ide",
+            "!**/build",
+            "!**/node",
+            "!src/api/index.ts"
+        ]
+    },
+    "linter": {
+        "rules": {
+            "style": {
+                "useImportType": {
+                    "level": "on",
+                    "options": {
+                        "style": "separatedType"
+                    }
+                }
+            }
+        }
+    }
+}

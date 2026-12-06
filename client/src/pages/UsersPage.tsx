@@ -3,7 +3,7 @@ import _ from "lodash"
 import React, { useEffect, useState } from "react"
 import { useHistory } from "react-router-dom"
 import styled from "styled-components"
-import { UserCharacter } from "../api"
+import type { UserCharacter } from "../api"
 import { client } from "../api/client"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
@@ -44,7 +44,9 @@ export const UsersPage: React.FC = () => {
     }, [])
 
     const row = (char: UserCharacter) => {
-        const rerolls = userCharacters.filter(c => !c.main && c.user.id === char.user.id).sort((a, b) => a.name.localeCompare(b.name))
+        const rerolls = userCharacters
+            .filter(c => !c.main && c.user.id === char.user.id)
+            .sort((a, b) => a.name.localeCompare(b.name))
 
         return (
             <tr onClick={() => history.push(Routes.user.show.create({ userId: String(char.user.id) }))}>
@@ -61,7 +63,10 @@ export const UsersPage: React.FC = () => {
                     ))}
                 </td>
                 <td>
-                    <Icon icon={char.user.disabled ? "cross" : "tick"} intent={char.user.disabled ? "danger" : "success"} />
+                    <Icon
+                        icon={char.user.disabled ? "cross" : "tick"}
+                        intent={char.user.disabled ? "danger" : "success"}
+                    />
                 </td>
             </tr>
         )

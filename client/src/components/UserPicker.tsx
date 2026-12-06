@@ -2,7 +2,7 @@ import { Button, MenuItem } from "@blueprintjs/core"
 import { Select } from "@blueprintjs/select"
 import _ from "lodash"
 import React, { useEffect, useState } from "react"
-import { User } from "../api"
+import type { User } from "../api"
 import { client } from "../api/client"
 import { useSession } from "../hooks/useSession"
 
@@ -34,7 +34,12 @@ export const UserPicker: React.FC<{
                     onItemSelect={u => props.onChange(u.id)}
                     itemPredicate={(query, user) => normalizeForSearch(user.name).includes(normalizeForSearch(query))}
                     itemRenderer={(u, { modifiers }) => (
-                        <MenuItem active={modifiers.active} key={u.id} text={u.name} onClick={() => props.onChange(u.id)} />
+                        <MenuItem
+                            active={modifiers.active}
+                            key={u.id}
+                            text={u.name}
+                            onClick={() => props.onChange(u.id)}
+                        />
                     )}
                 >
                     <Button text={selectedUser?.name} rightIcon="caret-down" />

@@ -1,7 +1,7 @@
 import { Card, Checkbox, FormGroup, HTMLSelect, InputGroup } from "@blueprintjs/core"
 import React, { useState } from "react"
-import { CharacterSpec, UserCharacter } from "../../api"
-import { characterSpecLabels, CharacterSpecs } from "../../api/utils"
+import type { CharacterSpec, UserCharacter } from "../../api"
+import { CharacterSpecs, characterSpecLabels } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
 import { ActionButton } from "../ActionButton"
 
@@ -28,29 +28,31 @@ export const CharacterEdit: React.FC<{
     }
 
     return (
-        <>
-            <Card elevation={2}>
-                <form onSubmit={handleSubmit}>
-                    <FormGroup label="Nom">
-                        <InputGroup required value={name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)} />
-                    </FormGroup>
+        <Card elevation={2}>
+            <form onSubmit={handleSubmit}>
+                <FormGroup label="Nom">
+                    <InputGroup
+                        required
+                        value={name}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+                    />
+                </FormGroup>
 
-                    <FormGroup label="Spec">
-                        <HTMLSelect value={spec} onChange={e => setSpec(e.target.value as CharacterSpec)}>
-                            {CharacterSpecs.map(s => (
-                                <option key={s} value={s}>
-                                    {characterSpecLabels[s]}
-                                </option>
-                            ))}
-                        </HTMLSelect>
-                    </FormGroup>
+                <FormGroup label="Spec">
+                    <HTMLSelect value={spec} onChange={e => setSpec(e.target.value as CharacterSpec)}>
+                        {CharacterSpecs.map(s => (
+                            <option key={s} value={s}>
+                                {characterSpecLabels[s]}
+                            </option>
+                        ))}
+                    </HTMLSelect>
+                </FormGroup>
 
-                    <Checkbox label="Main" checked={main} onChange={() => setMain(!main)} />
+                <Checkbox label="Main" checked={main} onChange={() => setMain(!main)} />
 
-                    <ActionButton intent="primary" type="submit" text="Sauver" marginRight />
-                    <ActionButton text="Annuler" onClick={props.onCancel} />
-                </form>
-            </Card>
-        </>
+                <ActionButton intent="primary" type="submit" text="Sauver" marginRight />
+                <ActionButton text="Annuler" onClick={props.onCancel} />
+            </form>
+        </Card>
     )
 }

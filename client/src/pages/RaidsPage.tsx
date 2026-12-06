@@ -4,11 +4,13 @@ import React, { useEffect, useState } from "react"
 import { Col, Row } from "react-flexbox-grid"
 import { useHistory } from "react-router-dom"
 import styled from "styled-components"
-import { Raid, RaidResetDuration, RaidSubscription, UserRole } from "../api"
+import type { Raid, RaidSubscription } from "../api"
+import { RaidResetDuration, UserRole } from "../api"
 import { client } from "../api/client"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
-import { RaidCalendar, RaidReset } from "../components/raids/RaidCalendar"
+import type { RaidReset } from "../components/raids/RaidCalendar"
+import { RaidCalendar } from "../components/raids/RaidCalendar"
 import { RaidCard } from "../components/raids/RaidCard"
 import { useSession } from "../hooks/useSession"
 import { Routes } from "../Routes"
@@ -20,7 +22,9 @@ const RaidSection = styled.div`
 export const RaidsPage: React.FC = () => {
     const [raids, setRaids] = useState<Raid[]>([])
     const [raidResets, setRaidResets] = useState<RaidReset[]>([])
-    const [raidResetFilter, setRaidResetFilter] = useState<Map<RaidResetDuration, boolean>>(new Map<RaidResetDuration, boolean>())
+    const [raidResetFilter, setRaidResetFilter] = useState<Map<RaidResetDuration, boolean>>(
+        new Map<RaidResetDuration, boolean>()
+    )
     const [userSubscriptions, setUserSubscriptions] = useState<RaidSubscription[]>()
     const [loading, setLoading] = useState(false)
     const history = useHistory()
@@ -69,7 +73,7 @@ export const RaidsPage: React.FC = () => {
             .finally(() => setLoading(false))
     }, [session.user.id])
 
-    const now = new Date().getTime()
+    const now = Date.now()
     const futureRaids = raids.filter(raid => now < raid.date).sort((a, b) => a.date - b.date)
     const filteredRaidResets = raidResets.filter(reset => raidResetFilter.get(reset.raidResetDuration))
 
@@ -101,7 +105,10 @@ export const RaidsPage: React.FC = () => {
                         inline
                         checked={raidResetFilter.get(RaidResetDuration.FIVE_DAYS)}
                         onClick={() => {
-                            raidResetFilter.set(RaidResetDuration.FIVE_DAYS, !raidResetFilter.get(RaidResetDuration.FIVE_DAYS))
+                            raidResetFilter.set(
+                                RaidResetDuration.FIVE_DAYS,
+                                !raidResetFilter.get(RaidResetDuration.FIVE_DAYS)
+                            )
                             setRaidResetFilter(new Map(raidResetFilter))
                         }}
                         label="Reset 5J"
@@ -110,7 +117,10 @@ export const RaidsPage: React.FC = () => {
                         inline
                         checked={raidResetFilter.get(RaidResetDuration.THREE_DAYS)}
                         onClick={() => {
-                            raidResetFilter.set(RaidResetDuration.THREE_DAYS, !raidResetFilter.get(RaidResetDuration.THREE_DAYS))
+                            raidResetFilter.set(
+                                RaidResetDuration.THREE_DAYS,
+                                !raidResetFilter.get(RaidResetDuration.THREE_DAYS)
+                            )
                             setRaidResetFilter(new Map(raidResetFilter))
                         }}
                         label="Reset 3J"

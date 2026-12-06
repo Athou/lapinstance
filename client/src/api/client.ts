@@ -1,6 +1,7 @@
 import { Toaster } from "@blueprintjs/core"
 import { Client } from "@stomp/stompjs"
-import axios, { AxiosError } from "axios"
+import type { AxiosError } from "axios"
+import axios from "axios"
 import {
     AxiosRaidControllerClient,
     AxiosRaidTextChannelControllerClient,

@@ -5,7 +5,7 @@ import { Col, Grid, Row } from "react-flexbox-grid"
 import Moment from "react-moment"
 import { useHistory } from "react-router-dom"
 import styled from "styled-components"
-import { RaidSubscription } from "../../api"
+import type { RaidSubscription } from "../../api"
 import { CharacterRole, characterRoleLabels, specToRoleMapping } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
 import { Routes } from "../../Routes"
@@ -47,7 +47,11 @@ const RaidSubscriptionOrder: React.FC<{ index: number; date: number }> = props =
     </Tooltip>
 )
 
-const RaidSubscriptionList: React.FC<{ title: string; subscriptions: SubscriptionModel[]; showIndexes: boolean }> = props => {
+const RaidSubscriptionList: React.FC<{
+    title: string
+    subscriptions: SubscriptionModel[]
+    showIndexes: boolean
+}> = props => {
     const session = useSession()
     const history = useHistory()
 

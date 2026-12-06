@@ -1,6 +1,6 @@
 import React from "react"
 import { Grid } from "react-flexbox-grid"
-import { HashRouter as Router, Redirect, Route, Switch } from "react-router-dom"
+import { Redirect, Route, HashRouter as Router, Switch } from "react-router-dom"
 import styled from "styled-components"
 import "./App.css"
 import { Header } from "./components/Header"
@@ -28,11 +28,20 @@ const App: React.FC = () => {
                     <Switch>
                         <Route path={Routes.raid.list.template()} component={RaidsPage} />
                         <Route path={Routes.raid.new.template()} component={RaidNewPage} />
-                        <Route path={Routes.raid.show.template()} render={props => <RaidPage raidId={+props.match.params.raidId} />} />
-                        <Route path={Routes.raid.edit.template()} render={props => <RaidEditPage raidId={+props.match.params.raidId} />} />
+                        <Route
+                            path={Routes.raid.show.template()}
+                            render={props => <RaidPage raidId={+props.match.params.raidId} />}
+                        />
+                        <Route
+                            path={Routes.raid.edit.template()}
+                            render={props => <RaidEditPage raidId={+props.match.params.raidId} />}
+                        />
 
                         <Route path={Routes.user.list.template()} component={UsersPage} />
-                        <Route path={Routes.user.show.template()} render={props => <UserPage userId={+props.match.params.userId} />} />
+                        <Route
+                            path={Routes.user.show.template()}
+                            render={props => <UserPage userId={+props.match.params.userId} />}
+                        />
 
                         <Route path={Routes.profile.template()} render={() => <UserPage userId={session.user.id} />} />
 

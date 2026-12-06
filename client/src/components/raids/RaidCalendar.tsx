@@ -1,10 +1,12 @@
 import { Button, ButtonGroup } from "@blueprintjs/core"
 import moment from "moment"
 import React from "react"
-import { Calendar, Event, EventPropGetter, momentLocalizer, ToolbarProps } from "react-big-calendar"
+import type { Event, EventPropGetter, ToolbarProps } from "react-big-calendar"
+import { Calendar, momentLocalizer } from "react-big-calendar"
 import { Box, Flex } from "reflexbox"
 import styled from "styled-components"
-import { Raid, RaidResetDuration } from "../../api"
+import type { Raid } from "../../api"
+import { RaidResetDuration } from "../../api"
 import { raidTypeShortLabels } from "../../api/utils"
 import "./RaidCalendar.css"
 
@@ -73,7 +75,7 @@ export const RaidCalendar: React.FC<{
         })
     })
 
-    const eventPropGetter: EventPropGetter<any> = event => {
+    const eventPropGetter: EventPropGetter<Event> = event => {
         const resource = event.resource as EventPayload
         if (resource.type === "reset") {
             const color = resource.reset.raidResetDuration === RaidResetDuration.FIVE_DAYS ? "#793122" : "#4CA66B"
@@ -88,19 +90,17 @@ export const RaidCalendar: React.FC<{
     }
 
     return (
-        <>
-            <Calendar
-                localizer={localizer}
-                events={events}
-                views={["month"]}
-                eventPropGetter={eventPropGetter}
-                onSelectEvent={(e: Event) => {
-                    const resource = e.resource as EventPayload
-                    if (resource.type === "raid") props.onRaidSelect(resource.raid.id)
-                }}
-                components={{ toolbar: Toolbar }}
-                popup
-            />
-        </>
+        <Calendar
+            localizer={localizer}
+            events={events}
+            views={["month"]}
+            eventPropGetter={eventPropGetter}
+            onSelectEvent={(e: Event) => {
+                const resource = e.resource as EventPayload
+                if (resource.type === "raid") props.onRaidSelect(resource.raid.id)
+            }}
+            components={{ toolbar: Toolbar }}
+            popup
+        />
     )
 }

@@ -2,7 +2,7 @@ import { Button, Checkbox, Classes, Dialog } from "@blueprintjs/core"
 import _ from "lodash"
 import React, { useState } from "react"
 import { Col, Grid, Row } from "react-flexbox-grid"
-import { User } from "../../api"
+import type { User } from "../../api"
 import { client } from "../../api/client"
 import { ActionButton } from "../ActionButton"
 
@@ -47,7 +47,12 @@ export const RaidNotificationButton: React.FC<{ raidId: number }> = props => {
                             {usersChunks.map(chunk => (
                                 <Col md key={chunk[0].id}>
                                     {chunk.map(u => (
-                                        <Checkbox key={u.id} label={u.name} checked={u.selected} onChange={() => checkboxClicked(u)} />
+                                        <Checkbox
+                                            key={u.id}
+                                            label={u.name}
+                                            checked={u.selected}
+                                            onChange={() => checkboxClicked(u)}
+                                        />
                                     ))}
                                 </Col>
                             ))}

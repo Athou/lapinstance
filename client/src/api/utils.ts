@@ -107,7 +107,9 @@ export const raidTypeExpansions: { [key in Expansion]: RaidType[] } = {
     all: [RaidType.PVP, RaidType.OTHER],
 }
 export const getExpansion = (raidType: RaidType) =>
-    Object.keys(raidTypeExpansions).find(expansion => raidTypeExpansions[expansion as Expansion].includes(raidType)) as Expansion
+    Object.keys(raidTypeExpansions).find(expansion =>
+        raidTypeExpansions[expansion as Expansion].includes(raidType)
+    ) as Expansion
 
 export const characterSpecLabels = {
     [CharacterSpec.DRUID_RESTO]: "Druide - Restauration",

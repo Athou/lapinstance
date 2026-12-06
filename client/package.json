@@ -2,7 +2,6 @@
     "name": "lapinstance",
     "version": "0.1.0",
     "private": true,
-    "proxy": "http://localhost:8760",
     "dependencies": {
         "@blueprintjs/core": "^3.26.0",
         "@blueprintjs/datetime": "^3.16.1",
@@ -14,7 +13,6 @@
         "@testing-library/user-event": "^10.1.0",
         "@types/jest": "^25.2.1",
         "@types/lodash": "^4.14.150",
-        "@types/node": "^13.13.2",
         "@types/react": "^16.9.34",
         "@types/react-big-calendar": "^0.24.0",
         "@types/react-dom": "^16.9.6",
@@ -32,35 +30,21 @@
         "react-flexbox-grid": "^2.1.2",
         "react-moment": "^0.9.7",
         "react-router-dom": "^5.1.2",
-        "react-scripts": "4.0.3",
         "reflexbox": "^4.0.6",
         "styled-components": "^5.1.0",
         "typesafe-react-router": "^2.2.4",
         "typescript": "^3.8.3"
     },
     "scripts": {
-        "start": "react-scripts start",
-        "build": "react-scripts build",
-        "test": "react-scripts test",
-        "eject": "react-scripts eject",
-        "eslint": "eslint --ext=.js,.jsx,.ts,.tsx src"
-    },
-    "browserslist": {
-        "production": [
-            ">0.2%",
-            "not dead",
-            "not op_mini all"
-        ],
-        "development": [
-            "last 1 chrome version",
-            "last 1 firefox version",
-            "last 1 safari version"
-        ]
+        "start": "vite",
+        "build": "tsc && vite build",
+        "preview": "vite preview",
+        "lint": "biome check",
+        "format": "biome check --write"
     },
     "devDependencies": {
-        "eslint-config-airbnb-typescript": "^12.3.1",
-        "eslint-config-prettier": "^8.3.0",
-        "eslint-plugin-prettier": "^3.4.0",
-        "prettier": "^2.3.2"
+        "@biomejs/biome": "2.6.10",
+        "@vitejs/plugin-react": "^6.3.1",
+        "vite": "^8.4.1"
     }
 }

@@ -1,7 +1,7 @@
 import { Button, Card, H5, Icon } from "@blueprintjs/core"
 import React from "react"
 import { Box, Flex } from "reflexbox"
-import { UserCharacter } from "../../api"
+import type { UserCharacter } from "../../api"
 import { characterSpecLabels } from "../../api/utils"
 import { SpecIcon } from "../spec-icons/SpecIcon"
 

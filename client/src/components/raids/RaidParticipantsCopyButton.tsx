@@ -1,7 +1,7 @@
 import { Toaster } from "@blueprintjs/core"
 import _ from "lodash"
 import React from "react"
-import { RaidSubscription } from "../../api"
+import type { RaidSubscription } from "../../api"
 import { CharacterRole, specToRoleMapping } from "../../api/utils"
 import { ActionButton } from "../ActionButton"
 
@@ -49,9 +49,5 @@ export const RaidParticipantsCopyButton: React.FC<{ subscriptions: RaidSubscript
         )
     }
 
-    return (
-        <>
-            <ActionButton onClick={copyButtonClicked} icon="clipboard" marginRight />
-        </>
-    )
+    return <ActionButton onClick={copyButtonClicked} icon="clipboard" marginRight />
 }

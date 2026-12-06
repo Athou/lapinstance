@@ -19,7 +19,7 @@
 			<plugin>
 				<groupId>com.github.eirslett</groupId>
 				<artifactId>frontend-maven-plugin</artifactId>
-				<version>1.9.1</version>
+				<version>2.0.2</version>
 				<?m2e ignore?>
 				<executions>
 					<execution>
@@ -28,8 +28,8 @@
 							<goal>install-node-and-npm</goal>
 						</goals>
 						<configuration>
-							<nodeVersion>v16.16.0</nodeVersion>
-							<npmVersion>8.15.0</npmVersion>
+							<nodeVersion>v26.14.0</nodeVersion>
+							<npmVersion>12.2.3</npmVersion>
 						</configuration>
 					</execution>
 					<execution>
@@ -42,12 +42,12 @@
 						</configuration>
 					</execution>
 					<execution>
-						<id>eslint</id>
+						<id>lint</id>
 						<goals>
 							<goal>npm</goal>
 						</goals>
 						<configuration>
-							<arguments>run eslint</arguments>
+							<arguments>run lint</arguments>
 						</configuration>
 					</execution>
 					<execution>

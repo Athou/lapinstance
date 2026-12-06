@@ -3,7 +3,7 @@ import React from "react"
 import Moment from "react-moment"
 import { Box, Flex } from "reflexbox"
 import styled from "styled-components"
-import { Raid, RaidSubscription } from "../../api"
+import type { Raid, RaidSubscription } from "../../api"
 import { raidTypeLabels } from "../../api/utils"
 import { ResponseIcon } from "../response-icons/ResponseIcon"
 import { SpecIcon } from "../spec-icons/SpecIcon"
@@ -17,7 +17,7 @@ export const RaidCard: React.FC<{
     userSubscription?: RaidSubscription
     onClick: (raidId: number) => void
 }> = props => {
-    let icon
+    let icon: React.ReactNode
     if (props.userSubscription) {
         if (props.userSubscription.character) {
             icon = <SpecIcon spec={props.userSubscription.character.spec} />
@@ -27,19 +27,17 @@ export const RaidCard: React.FC<{
     }
 
     return (
-        <>
-            <StyledCard elevation={2} interactive onClick={() => props.onClick(props.raid.id)}>
-                <Flex>
-                    <Box flexGrow={1}>
-                        <H5>{`${raidTypeLabels[props.raid.raidType]} ${props.raid.raidSize ?? ""}`}</H5>
-                    </Box>
-                    <Box>{icon}</Box>
-                </Flex>
-                <H6 muted>
-                    <Moment format="dddd DD MMMM YYYY HH:mm">{props.raid.date}</Moment>
-                </H6>
-                <p>{props.raid.comment}</p>
-            </StyledCard>
-        </>
+        <StyledCard elevation={2} interactive onClick={() => props.onClick(props.raid.id)}>
+            <Flex>
+                <Box flexGrow={1}>
+                    <H5>{`${raidTypeLabels[props.raid.raidType]} ${props.raid.raidSize ?? ""}`}</H5>
+                </Box>
+                <Box>{icon}</Box>
+            </Flex>
+            <H6 muted>
+                <Moment format="dddd DD MMMM YYYY HH:mm">{props.raid.date}</Moment>
+            </H6>
+            <p>{props.raid.comment}</p>
+        </StyledCard>
     )
 }

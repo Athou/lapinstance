@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { RaidTextChannel } from "../api"
+import type { RaidTextChannel } from "../api"
 import { client } from "../api/client"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"

@@ -2,7 +2,8 @@ import { Alert, Button, H4, Switch, Toaster } from "@blueprintjs/core"
 import React, { useEffect, useState } from "react"
 import { Col, Row } from "react-flexbox-grid"
 import styled from "styled-components"
-import { CharacterSpec, User, UserCharacter, UserRole } from "../api"
+import type { User, UserCharacter } from "../api"
+import { CharacterSpec, UserRole } from "../api"
 import { client } from "../api/client"
 import { CharacterCard } from "../components/characters/CharacterCard"
 import { CharacterEdit } from "../components/characters/CharacterEdit"
@@ -30,7 +31,8 @@ export const UserPage: React.FC<{ userId: number }> = props => {
     const showEditButton = editable
     const showAddButton = editable && characters.filter(c => c.id === 0).length === 0
 
-    const enableUser = () => user && client.users.saveUser(user.id, { disabled: false }).then(resp => setUser(resp.data))
+    const enableUser = () =>
+        user && client.users.saveUser(user.id, { disabled: false }).then(resp => setUser(resp.data))
     const disableUser = () => {
         if (user) {
             client.users.saveUser(user.id, { disabled: true }).then(resp => {
@@ -67,9 +69,13 @@ export const UserPage: React.FC<{ userId: number }> = props => {
             .then(resp => {
                 setCharacters(chars => {
                     if (char.id === NEW_CHARACTER_ID) {
-                        return chars.map(existing => (existing.id !== NEW_CHARACTER_ID ? existing : { ...resp.data, editMode: false }))
+                        return chars.map(existing =>
+                            existing.id !== NEW_CHARACTER_ID ? existing : { ...resp.data, editMode: false }
+                        )
                     }
-                    return chars.map(existing => (existing.id !== resp.data.id ? existing : { ...resp.data, editMode: false }))
+                    return chars.map(existing =>
+                        existing.id !== resp.data.id ? existing : { ...resp.data, editMode: false }
+                    )
                 })
                 toaster.show({
                     message: "Personnage enregistré",
@@ -87,7 +93,9 @@ export const UserPage: React.FC<{ userId: number }> = props => {
         if (id === NEW_CHARACTER_ID) {
             setCharacters(chars => chars.filter(c => c.id !== NEW_CHARACTER_ID))
         } else {
-            setCharacters(chars => chars.map(existing => (existing.id === id ? { ...existing, editMode: false } : existing)))
+            setCharacters(chars =>
+                chars.map(existing => (existing.id === id ? { ...existing, editMode: false } : existing))
+            )
         }
     }
 
@@ -135,9 +143,17 @@ export const UserPage: React.FC<{ userId: number }> = props => {
                     {characters.map(char => (
                         <CardWrapper key={char.id}>
                             {char.editMode ? (
-                                <CharacterEdit character={char} onSave={saveCharacter} onCancel={() => cancelEditCharacter(char.id)} />
+                                <CharacterEdit
+                                    character={char}
+                                    onSave={saveCharacter}
+                                    onCancel={() => cancelEditCharacter(char.id)}
+                                />
                             ) : (
-                                <CharacterCard character={char} editable={showEditButton} onEdit={() => editCharacter(char.id)} />
+                                <CharacterCard
+                                    character={char}
+                                    editable={showEditButton}
+                                    onEdit={() => editCharacter(char.id)}
+                                />
                             )}
                         </CardWrapper>
                     ))}

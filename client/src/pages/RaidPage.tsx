@@ -5,7 +5,8 @@ import Moment from "react-moment"
 import { Link, useHistory } from "react-router-dom"
 import { Box, Flex } from "reflexbox"
 import styled from "styled-components"
-import { Raid, RaidSubscription, RaidSubscriptionResponse, UserCharacter, UserRole } from "../api"
+import type { Raid, RaidSubscription, UserCharacter } from "../api"
+import { RaidSubscriptionResponse, UserRole } from "../api"
 import { client } from "../api/client"
 import { raidTypeLabels } from "../api/utils"
 import { ActionButton } from "../components/ActionButton"
@@ -13,7 +14,8 @@ import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { RaidNotificationButton } from "../components/raids/RaidNotificationButton"
 import { RaidParticipantsCopyButton } from "../components/raids/RaidParticipantsCopyButton"
-import { SubscriptionList, SubscriptionModel } from "../components/subscriptions/SubscriptionList"
+import type { SubscriptionModel } from "../components/subscriptions/SubscriptionList"
+import { SubscriptionList } from "../components/subscriptions/SubscriptionList"
 import { SubscriptionSelection } from "../components/subscriptions/SubscriptionSelection"
 import { UserPicker } from "../components/UserPicker"
 import { useSession } from "../hooks/useSession"
@@ -47,7 +49,8 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
     }))
 
     const editRaid = (raidId: number) => history.push(Routes.raid.edit.create({ raidId: String(raidId) }))
-    const deleteRaid = (raidId: number) => client.raids.deleteRaid(raidId).then(() => history.push(Routes.raid.list.create({})))
+    const deleteRaid = (raidId: number) =>
+        client.raids.deleteRaid(raidId).then(() => history.push(Routes.raid.list.create({})))
     const saveSubscription = (character: UserCharacter | undefined, response: RaidSubscriptionResponse | undefined) => {
         if (raid) {
             client.raids
@@ -148,7 +151,11 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
                 <p>{raid.comment}</p>
 
                 <SubscriptionList subscriptions={subscriptionModels} showIndexes={showIndexes} />
-                <Switch checked={showIndexes} label="Ordre d'inscription" onChange={() => setShowIndexes(!showIndexes)} />
+                <Switch
+                    checked={showIndexes}
+                    label="Ordre d'inscription"
+                    onChange={() => setShowIndexes(!showIndexes)}
+                />
             </StyledCard>
 
             <StyledCard>
