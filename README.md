@@ -20,6 +20,24 @@ WoW Classic raid management and discord integration for Les Lapins de Lumière (
 mvnw clean install
 ```
 
+## Docker
+
+CI publishes an image to the GitHub container registry for the default branch (`latest`) and for tags:
+
+```bash
+docker run -p 8760:8760 -v ./config:/app/config -v ./sessions:/app/sessions ghcr.io/athou/lapinstance
+```
+
+Configuration goes in `config/application.yml` (same keys as `application-default.yml.example`, plus the
+datasource) or in environment variables (e.g. `JDA_DISCORD_TOKEN`, `SPRING_DATASOURCE_URL`).
+
+To build the image locally, build the jar first:
+
+```bash
+mvnw verify
+docker build -t lapinstance .
+```
+
 ## Develop on your machine
 
 ### Backend

@@ -1,0 +1,3 @@
+# the image only needs the server jar built by Maven
+*
+!server/target/server-1.0.0.jar
