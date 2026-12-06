@@ -38,11 +38,6 @@
 		<module name="AvoidStarImport" />
 		<module name="AvoidStaticImport" />
 		<module name="IllegalImport" />
-		<module name="ImportOrder">
-			<property name="groups" value="/^java\./,javax,jakarta,org,com" />
-			<property name="ordered" value="true" />
-			<property name="separated" value="true" />
-		</module>
 		<module name="RedundantImport" />
 		<module name="UnusedImports" />
 
@@ -108,11 +103,6 @@
 		<module name="NoLineWrap" />
 		<module name="NoWhitespaceBefore" />
 		<module name="ParenPad" />
-		<module name="RegexpSinglelineJava">
-			<property name="format" value="^\t* +\t*\S" />
-			<property name="message" value="Line has leading space characters; indentation should be performed with tabs only." />
-			<property name="ignoreComments" value="true" />
-		</module>
 		<module name="WhitespaceAround" />
 
 	</module>

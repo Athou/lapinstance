@@ -1,13 +1,12 @@
 package be.hehehe.lapinstance.repository;
 
-import java.util.List;
+import be.hehehe.lapinstance.model.UserCharacter;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import be.hehehe.lapinstance.model.UserCharacter;
+import java.util.List;
 
 public interface UserCharacterRepository extends JpaRepository<UserCharacter, Long> {
 
-	List<UserCharacter> findByUserId(long userId);
-
+    List<UserCharacter> findByUserId(long userId);
 }

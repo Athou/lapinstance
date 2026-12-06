@@ -1,37 +1,35 @@
 package be.hehehe.lapinstance.service.discord;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
 import be.hehehe.lapinstance.UserRole;
 import be.hehehe.lapinstance.model.CharacterClass;
 import be.hehehe.lapinstance.model.RaidSubscriptionResponse;
 import be.hehehe.lapinstance.model.RaidTextChannel;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
 public interface DiscordService {
 
-	void reconnect();
+    void reconnect();
 
-	void sendOrUpdateEmbed(long raidId);
+    void sendOrUpdateEmbed(long raidId);
 
-	void removeEmbed(long raidId);
+    void removeEmbed(long raidId);
 
-	void sendPrivateMessage(String userId, String message);
+    void sendPrivateMessage(String userId, String message);
 
-	Optional<String> getUserNickname(String userId);
+    Optional<String> getUserNickname(String userId);
 
-	Set<UserRole> getUserRoles(String userId);
+    Set<UserRole> getUserRoles(String userId);
 
-	List<RaidTextChannel> getRaidTextChannels();
+    List<RaidTextChannel> getRaidTextChannels();
 
-	void addMessageReactionListener(MessageReactionListener listener);
+    void addMessageReactionListener(MessageReactionListener listener);
 
-	interface MessageReactionListener {
-		void userClickedReaction(String discordUserId, String messageId, CharacterClass characterClass);
+    interface MessageReactionListener {
+        void userClickedReaction(String discordUserId, String messageId, CharacterClass characterClass);
 
-		void userClickedReaction(String discordUserId, String messageId, RaidSubscriptionResponse response);
-
-	}
-
+        void userClickedReaction(String discordUserId, String messageId, RaidSubscriptionResponse response);
+    }
 }

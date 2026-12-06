@@ -13,6 +13,10 @@
 	<name>lapinstance-server</name>
 	<description>Lapinstance Server</description>
 
+	<properties>
+		<google-java-format.version>2.0.0</google-java-format.version>
+	</properties>
+
 	<dependencies>
 		<!-- spring boot -->
 		<dependency>
@@ -202,7 +206,7 @@
 			<plugin>
 				<groupId>com.diffplug.spotless</groupId>
 				<artifactId>spotless-maven-plugin</artifactId>
-				<version>1.27.0</version>
+				<version>3.12.0</version>
 				<?m2e ignore?>
 				<executions>
 					<execution>
@@ -214,11 +218,13 @@
 				</executions>
 				<configuration>
 					<encoding>UTF-8</encoding>
-					<lineEndings>WINDOWS</lineEndings>
 					<java>
-						<eclipse>
-							<file>${project.basedir}/EclipseCodeFormatter.xml</file>
-						</eclipse>
+						<googleJavaFormat>
+							<version>${google-java-format.version}</version>
+							<style>AOSP</style>
+							<maxLineLength>120</maxLineLength>
+							<reorderImports>true</reorderImports>
+						</googleJavaFormat>
 					</java>
 				</configuration>
 			</plugin>

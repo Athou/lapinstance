@@ -17,29 +17,26 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketSecurity
 public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
 
-	@Override
-	public void configureMessageBroker(MessageBrokerRegistry config) {
-		config.enableSimpleBroker("/topic");
-		config.setApplicationDestinationPrefixes("/app");
-	}
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry config) {
+        config.enableSimpleBroker("/topic");
+        config.setApplicationDestinationPrefixes("/app");
+    }
 
-	@Override
-	public void registerStompEndpoints(StompEndpointRegistry registry) {
-		registry.addEndpoint("/ws").setAllowedOrigins("*");
-	}
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+        registry.addEndpoint("/ws").setAllowedOrigins("*");
+    }
 
-	@Bean
-	public AuthorizationManager<Message<?>> messageAuthorizationManager(MessageMatcherDelegatingAuthorizationManager.Builder messages) {
-		return messages.anyMessage().hasAuthority(UserRole.USER.name()).build();
-	}
+    @Bean
+    public AuthorizationManager<Message<?>> messageAuthorizationManager(
+            MessageMatcherDelegatingAuthorizationManager.Builder messages) {
+        return messages.anyMessage().hasAuthority(UserRole.USER.name()).build();
+    }
 
-	/**
-	 * Disables CSRF token checks on STOMP CONNECT frames (equivalent of the former sameOriginDisabled() override).
-	 */
-	@Bean
-	public ChannelInterceptor csrfChannelInterceptor() {
-		return new ChannelInterceptor() {
-		};
-	}
-
+    /** Disables CSRF token checks on STOMP CONNECT frames (equivalent of the former sameOriginDisabled() override). */
+    @Bean
+    public ChannelInterceptor csrfChannelInterceptor() {
+        return new ChannelInterceptor() {};
+    }
 }

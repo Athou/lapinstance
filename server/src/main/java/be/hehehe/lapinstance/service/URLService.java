@@ -6,18 +6,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class URLService {
 
-	private final String baseUrl;
+    private final String baseUrl;
 
-	public URLService(@Value("${server.base-url}") String baseUrl) {
-		this.baseUrl = baseUrl.endsWith("/") ? baseUrl : (baseUrl + "/");
-	}
+    public URLService(@Value("${server.base-url}") String baseUrl) {
+        this.baseUrl = baseUrl.endsWith("/") ? baseUrl : (baseUrl + "/");
+    }
 
-	public String getProfileUrl() {
-		return baseUrl + "#/profile";
-	}
+    public String getProfileUrl() {
+        return baseUrl + "#/profile";
+    }
 
-	public String getRaidUrl(long raidId) {
-		return baseUrl + "#/raid/show/" + raidId;
-	}
-
+    public String getRaidUrl(long raidId) {
+        return baseUrl + "#/raid/show/" + raidId;
+    }
 }
