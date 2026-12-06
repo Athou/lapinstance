@@ -12,10 +12,22 @@ import {
     AxiosUserControllerClient,
 } from "."
 
-const axiosInstance = axios.create()
+const LOGIN_URL = "/oauth2/authorization/discord"
+
+const axiosInstance = axios.create({
+    // tells the server this is an api call: it answers 401 instead of redirecting to the login page
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+})
 axiosInstance.interceptors.response.use(
     response => response,
     (error: AxiosError<{ message?: string }>) => {
+        if (error.response?.status === 401) {
+            // not logged in or session expired, navigate the whole page to the discord login
+            window.location.href = LOGIN_URL
+            // never settle, the page is being replaced
+            return new Promise(() => {})
+        }
+
         notifyError(`Erreur: ${error.response?.data.message}`)
         return Promise.reject(error)
     }

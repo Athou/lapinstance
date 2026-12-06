@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.RequestEntity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -39,6 +40,10 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequestEnti
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.util.matcher.RequestHeaderRequestMatcher;
 import org.springframework.web.context.annotation.ApplicationScope;
 import org.springframework.web.context.annotation.SessionScope;
 
@@ -56,6 +61,7 @@ public class SecurityConfiguration {
 
     private static final String DISCORD_BOT_USER_AGENT = "Lapinstance (https://github.com/Athou/lapinstance)";
     private static final String ATTRIBUTE_KEY_USER_ID = "user_id";
+    private static final String DISCORD_LOGIN_URL = "/oauth2/authorization/discord";
 
     private final UserService userService;
     private final DiscordService discordService;
@@ -76,7 +82,18 @@ public class SecurityConfiguration {
             http.authorizeHttpRequests(auth -> auth.anyRequest().hasAuthority(UserRole.USER.name()))
                     .oauth2Login(oauth2 ->
                             oauth2.tokenEndpoint(token -> token.accessTokenResponseClient(accessTokenResponseClient()))
-                                    .userInfoEndpoint(userInfo -> userInfo.userService(userService())));
+                                    .userInfoEndpoint(userInfo -> userInfo.userService(userService())))
+                    // api calls from the client can't follow the redirect to discord (CORS), return a 401 instead
+                    // so that the client can redirect the whole page to the login url
+                    .exceptionHandling(exceptions ->
+                            exceptions.authenticationEntryPoint(
+                                    DelegatingAuthenticationEntryPoint.builder()
+                                            .addEntryPointFor(
+                                                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                                                    new RequestHeaderRequestMatcher(
+                                                            "X-Requested-With", "XMLHttpRequest"))
+                                            .defaultEntryPoint(new LoginUrlAuthenticationEntryPoint(DISCORD_LOGIN_URL))
+                                            .build()));
         }
 
         return http.build();

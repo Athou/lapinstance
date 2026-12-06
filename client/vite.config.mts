@@ -23,7 +23,7 @@ export default defineConfig({
         // matches server.base-url in the server's application.yml
         port: 3000,
         strictPort: true,
-        proxy: Object.fromEntries(proxiedPaths.map(path => [path, { target: backend }])),
+        proxy: Object.fromEntries(proxiedPaths.map(path => [path, { target: backend, changeOrigin: true }])),
     },
     build: {
         // output directory copied into the server jar by client/pom.xml
