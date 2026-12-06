@@ -14,8 +14,7 @@ public enum CharacterClass {
     MAGE("Mage"),
     SHAMAN("Chaman"),
     WARLOCK("Démoniste"),
-    HUNTER("Chasseur"),
-    DEATH_KNIGHT("Chevalier de la mort");
+    HUNTER("Chasseur");
 
     private final String name;
 }

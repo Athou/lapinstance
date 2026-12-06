@@ -73,7 +73,7 @@ public class DiscordEmbedService {
         eb.addField(buildClassField(CharacterClass.WARLOCK, subscriptions));
         eb.addField(buildClassField(CharacterClass.DRUID, subscriptions));
         eb.addField(buildClassField(CharacterClass.SHAMAN, subscriptions));
-        eb.addField(buildClassField(CharacterClass.DEATH_KNIGHT, subscriptions));
+        eb.addBlankField(true);
         eb.addBlankField(true);
 
         eb.addField(buildBlankLineField());

@@ -1,5 +1,4 @@
 import { CharacterClass } from "../../api"
-import deathknight from "./deathknight.png"
 import druid from "./druid.png"
 import hunter from "./hunter.png"
 import mage from "./mage.png"
@@ -20,7 +19,6 @@ const classToIcon = {
     [CharacterClass.HUNTER]: hunter,
     [CharacterClass.PRIEST]: priest,
     [CharacterClass.SHAMAN]: shaman,
-    [CharacterClass.DEATH_KNIGHT]: deathknight,
 }
 
 export const ClassIcon = (props: { characterClass: CharacterClass; size?: number }) => (
