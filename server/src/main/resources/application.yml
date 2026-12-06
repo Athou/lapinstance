@@ -9,9 +9,6 @@ server:
       cookie:
         max-age: 30d
 spring:
-  datasource:
-    platform: h2
-    sql-script-encoding: UTF-8
   jpa:
     hibernate:
       ddl-auto: none
@@ -19,8 +16,9 @@ spring:
     change-log: classpath:/liquibase/index.xml
   jackson:
     default-property-inclusion: non_null
-    serialization:
-      WRITE_DATES_AS_TIMESTAMPS: true
+    datatype:
+      datetime:
+        WRITE_DATES_AS_TIMESTAMPS: true
   security:
     oauth2:
       client:
@@ -28,7 +26,7 @@ spring:
           discord:
             client-id: <stub>
             client-secret: <stub>
-            client-authentication-method: post
+            client-authentication-method: client_secret_post
             authorization-grant-type: authorization_code
             scope:
               - identify

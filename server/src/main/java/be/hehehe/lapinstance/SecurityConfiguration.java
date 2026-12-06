@@ -12,16 +12,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.RequestEntity;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.client.endpoint.DefaultAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
 import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
-import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequestEntityConverter;
+import org.springframework.security.oauth2.client.endpoint.RestClientAuthorizationCodeTokenResponseClient;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequestEntityConverter;
@@ -50,7 +49,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Configuration
-@EnableGlobalMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity
 @Slf4j
 public class SecurityConfiguration {
 
@@ -69,34 +68,26 @@ public class SecurityConfiguration {
 
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.csrf().disable();
-		http.logout().logoutSuccessUrl("/");
+		http.csrf(csrf -> csrf.disable());
+		http.logout(logout -> logout.logoutSuccessUrl("/"));
 
 		if (discordIntegrationEnabled) {
-			http.authorizeRequests()
-					.anyRequest()
-					.hasAuthority(UserRole.USER.name())
-					.and()
-					.oauth2Login()
-					.tokenEndpoint()
-					.accessTokenResponseClient(accessTokenResponseClient())
-					.and()
-					.userInfoEndpoint()
-					.userService(userService());
+			http.authorizeHttpRequests(auth -> auth.anyRequest().hasAuthority(UserRole.USER.name()))
+					.oauth2Login(oauth2 -> oauth2.tokenEndpoint(token -> token.accessTokenResponseClient(accessTokenResponseClient()))
+							.userInfoEndpoint(userInfo -> userInfo.userService(userService())));
 		}
 
 		return http.build();
 	}
 
 	private OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> accessTokenResponseClient() {
-		DefaultAuthorizationCodeTokenResponseClient client = new DefaultAuthorizationCodeTokenResponseClient();
+		RestClientAuthorizationCodeTokenResponseClient client = new RestClientAuthorizationCodeTokenResponseClient();
 
 		// discord requires a custom user agent
-		client.setRequestEntityConverter(new OAuth2AuthorizationCodeGrantRequestEntityConverter() {
-			@Override
-			public RequestEntity<?> convert(OAuth2AuthorizationCodeGrantRequest oauth2Request) {
-				return withUserAgent(super.convert(oauth2Request));
-			}
+		client.addHeadersConverter(grantRequest -> {
+			HttpHeaders headers = new HttpHeaders();
+			headers.add(HttpHeaders.USER_AGENT, DISCORD_BOT_USER_AGENT);
+			return headers;
 		});
 
 		return client;
