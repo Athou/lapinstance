@@ -10,8 +10,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.security.auth.login.LoginException;
-
 import org.springframework.core.env.Environment;
 
 import be.hehehe.lapinstance.UserRole;
@@ -33,12 +31,13 @@ import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
-import net.dv8tion.jda.api.entities.MessageChannel;
 import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.entities.MessageReaction.ReactionEmote;
 import net.dv8tion.jda.api.entities.Role;
-import net.dv8tion.jda.api.entities.TextChannel;
 import net.dv8tion.jda.api.entities.User;
+import net.dv8tion.jda.api.entities.channel.concrete.TextChannel;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.entities.emoji.EmojiUnion;
 import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
 import net.dv8tion.jda.api.exceptions.ErrorResponseException;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
@@ -104,7 +103,7 @@ public class DiscordServiceImpl implements DiscordService {
 						.map(id -> new RaidTextChannel(id, guild.getTextChannelById(id).getName()))
 						.collect(Collectors.toList());
 
-			} catch (LoginException | InterruptedException e) {
+			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
 				throw new RuntimeException("cannot create jda instance", e);
 			}
@@ -112,7 +111,7 @@ public class DiscordServiceImpl implements DiscordService {
 			this.jda.addEventListener(new ListenerAdapter() {
 				@Override
 				public void onMessageReactionAdd(MessageReactionAddEvent event) {
-					User user = event.getUser();
+					User user = event.retrieveUser().complete();
 					if (user.isBot()) {
 						return;
 					}
@@ -122,14 +121,14 @@ public class DiscordServiceImpl implements DiscordService {
 						return;
 					}
 
-					Message message = event.getTextChannel().retrieveMessageById(event.getMessageId()).complete();
+					Message message = channel.retrieveMessageById(event.getMessageId()).complete();
 					if (!message.getAuthor().getId().equals(jda.getSelfUser().getId())) {
 						return;
 					}
 
-					ReactionEmote reactionEmote = event.getReactionEmote();
-					if (reactionEmote.isEmote()) {
-						String emoteId = reactionEmote.getEmote().getId();
+					EmojiUnion emoji = event.getEmoji();
+					if (emoji.getType() == Emoji.Type.CUSTOM) {
+						String emoteId = emoji.asCustom().getId();
 						CharacterClass klass = discordEmoteService.getCharacterClass(emoteId);
 						RaidSubscriptionResponse raidSubscriptionResponse = discordEmoteService.getRaidSubscriptionResponse(emoteId);
 						if (klass != null) {
@@ -204,12 +203,12 @@ public class DiscordServiceImpl implements DiscordService {
 		if (message == null) {
 			message = textChannel.sendMessageEmbeds(embed).complete();
 			for (CharacterClass klass : CharacterClass.values()) {
-				String emote = discordEmoteService.getEmote(klass).forReaction();
+				Emoji emote = discordEmoteService.getEmote(klass).forReaction();
 				message.addReaction(emote).complete();
 			}
 
 			for (RaidSubscriptionResponse response : getRaidSubscriptionResponseWithReactions()) {
-				String emote = discordEmoteService.getEmote(response).forReaction();
+				Emoji emote = discordEmoteService.getEmote(response).forReaction();
 				message.addReaction(emote).complete();
 			}
 

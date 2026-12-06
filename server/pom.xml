@@ -13,14 +13,6 @@
 	<name>lapinstance-server</name>
 	<description>Lapinstance Server</description>
 
-	<repositories>
-		<repository>
-			<id>dv8tion</id>
-			<name>m2-dv8tion</name>
-			<url>https://m2.dv8tion.net/releases</url>
-		</repository>
-	</repositories>
-
 	<dependencies>
 		<!-- spring boot -->
 		<dependency>
@@ -107,7 +99,7 @@
 		<dependency>
 			<groupId>net.dv8tion</groupId>
 			<artifactId>JDA</artifactId>
-			<version>4.4.0_350</version>
+			<version>6.7.0</version>
 			<exclusions>
 				<exclusion>
 					<groupId>club.minnced</groupId>

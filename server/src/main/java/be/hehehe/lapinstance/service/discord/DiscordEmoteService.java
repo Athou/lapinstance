@@ -14,6 +14,7 @@ import be.hehehe.lapinstance.model.CharacterRole;
 import be.hehehe.lapinstance.model.CharacterSpec;
 import be.hehehe.lapinstance.model.RaidSubscriptionResponse;
 import lombok.RequiredArgsConstructor;
+import net.dv8tion.jda.api.entities.emoji.Emoji;
 
 @Service
 public class DiscordEmoteService {
@@ -94,7 +95,7 @@ public class DiscordEmoteService {
 	}
 
 	public interface DiscordEmote {
-		String forReaction();
+		Emoji forReaction();
 
 		String forMessage();
 	}
@@ -105,8 +106,8 @@ public class DiscordEmoteService {
 		private final String emoteId;
 
 		@Override
-		public String forReaction() {
-			return String.format(":%s:%s", emoteName, emoteId);
+		public Emoji forReaction() {
+			return Emoji.fromCustom(emoteName, Long.parseLong(emoteId), false);
 		}
 
 		@Override
@@ -121,8 +122,8 @@ public class DiscordEmoteService {
 		private final String emoji;
 
 		@Override
-		public String forReaction() {
-			return emoji;
+		public Emoji forReaction() {
+			return Emoji.fromUnicode(emoji.strip());
 		}
 
 		@Override
