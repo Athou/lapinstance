@@ -1,5 +1,3 @@
-import React from "react"
-import styled from "styled-components"
 import { RaidSubscriptionResponse } from "../../api"
 import absent from "./absent.png"
 import bench from "./bench.png"
@@ -13,10 +11,6 @@ const responseToIcon = {
     [RaidSubscriptionResponse.ABSENT]: absent,
 }
 
-const StyledImage = styled.img`
-    vertical-align: middle;
-`
-
-export const ResponseIcon: React.FC<{ response: RaidSubscriptionResponse; size?: number }> = props => (
-    <StyledImage src={responseToIcon[props.response]} height={props.size ?? 16} />
+export const ResponseIcon = (props: { response: RaidSubscriptionResponse; size?: number }) => (
+    <img src={responseToIcon[props.response]} alt="" height={props.size ?? 16} style={{ verticalAlign: "middle" }} />
 )

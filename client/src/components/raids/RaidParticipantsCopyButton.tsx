@@ -1,12 +1,11 @@
-import { Toaster } from "@blueprintjs/core"
+import { ActionIcon, Tooltip } from "@mantine/core"
+import { IconClipboard } from "@tabler/icons-react"
 import _ from "lodash"
-import React from "react"
 import type { RaidSubscription } from "../../api"
 import { CharacterRole, specToRoleMapping } from "../../api/utils"
-import { ActionButton } from "../ActionButton"
+import { notifyError, notifySuccess } from "../../notifications"
 
-const toaster = Toaster.create()
-export const RaidParticipantsCopyButton: React.FC<{ subscriptions: RaidSubscription[] }> = props => {
+export const RaidParticipantsCopyButton = (props: { subscriptions: RaidSubscription[] }) => {
     const copyButtonClicked = () => {
         const sortedSubscriptions = _.sortBy(
             props.subscriptions,
@@ -34,20 +33,21 @@ export const RaidParticipantsCopyButton: React.FC<{ subscriptions: RaidSubscript
             })
             .join("\n")
         navigator.clipboard.writeText(text).then(
-            () =>
-                toaster.show({
-                    message: "Liste copiée",
-                    intent: "success",
-                    icon: "tick",
-                }),
-            () =>
-                toaster.show({
-                    message: "Erreur",
-                    intent: "danger",
-                    icon: "cross",
-                })
+            () => notifySuccess("Liste copiée"),
+            () => notifyError("Erreur")
         )
     }
 
-    return <ActionButton onClick={copyButtonClicked} icon="clipboard" marginRight />
+    return (
+        <Tooltip label="Copier la liste des participants">
+            <ActionIcon
+                variant="default"
+                size="lg"
+                aria-label="Copier la liste des participants"
+                onClick={copyButtonClicked}
+            >
+                <IconClipboard size={18} />
+            </ActionIcon>
+        </Tooltip>
+    )
 }

@@ -11,8 +11,7 @@
             "trailingCommas": "es5",
             "semicolons": "asNeeded",
             "arrowParentheses": "asNeeded"
-        },
-        "jsxRuntime": "reactClassic"
+        }
     },
     "files": {
         "includes": [

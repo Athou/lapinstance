@@ -1,64 +1,74 @@
-import { Button, Navbar, NavbarDivider, NavbarGroup, NavbarHeading, Toaster, Tooltip } from "@blueprintjs/core"
-import React from "react"
-import { useHistory, useRouteMatch } from "react-router-dom"
+import { ActionIcon, Button, Divider, Group, Title, Tooltip } from "@mantine/core"
+import { IconFlame, IconRefresh, IconUser, IconUsers } from "@tabler/icons-react"
+import type { ReactNode } from "react"
+import { useMatch, useNavigate } from "react-router"
 import { UserRole } from "../api"
 import { client } from "../api/client"
 import { useSession } from "../hooks/useSession"
+import { notifySuccess } from "../notifications"
 import { Routes } from "../Routes"
 
-const toaster = Toaster.create()
-export const Header: React.FC = () => {
-    const history = useHistory()
+const NavButton = (props: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) => (
+    <Button variant={props.active ? "light" : "subtle"} color="gray" leftSection={props.icon} onClick={props.onClick}>
+        {props.label}
+    </Button>
+)
+
+export const Header = () => {
+    const navigate = useNavigate()
     const session = useSession()
 
-    const raidLinkActive = !!useRouteMatch(Routes.raid.list.template())
-    const usersLinkActive = !!useRouteMatch(Routes.user.list.template())
-    const profileLinkActive = !!useRouteMatch(Routes.profile.template())
+    const raidLinkActive = !!useMatch(Routes.raid.list.template)
+    const usersLinkActive = !!useMatch(Routes.user.list.template)
+    const profileLinkActive = !!useMatch(Routes.profile.template)
 
     const refreshDiscordRolesClicked = () => {
-        client.system.reconnect().then(() =>
-            toaster.show({
-                message: "Rôles rafraîchis",
-                intent: "success",
-                icon: "tick",
-            })
-        )
+        client.system.reconnect().then(() => notifySuccess("Rôles rafraîchis"))
     }
 
     return (
-        <Navbar>
-            <NavbarGroup>
-                <NavbarHeading>Lapinstance</NavbarHeading>
-                <NavbarDivider />
-                <Button
-                    minimal
+        <Group
+            justify="space-between"
+            py="xs"
+            style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}
+        >
+            <Group gap="xs">
+                <Title order={4}>Lapinstance</Title>
+                <Divider orientation="vertical" mx="xs" />
+                <NavButton
                     active={raidLinkActive}
-                    icon="flame"
-                    text="Raids"
-                    onClick={() => history.push(Routes.raid.list.create({}))}
+                    icon={<IconFlame size={16} />}
+                    label="Raids"
+                    onClick={() => navigate(Routes.raid.list.create({}))}
                 />
-                <Button
-                    minimal
+                <NavButton
                     active={usersLinkActive}
-                    icon="people"
-                    text="Joueurs"
-                    onClick={() => history.push(Routes.user.list.create({}))}
+                    icon={<IconUsers size={16} />}
+                    label="Joueurs"
+                    onClick={() => navigate(Routes.user.list.create({}))}
                 />
-            </NavbarGroup>
-            <NavbarGroup align="right">
+            </Group>
+            <Group gap="xs">
                 {session.hasRole(UserRole.ADMIN) && (
-                    <Tooltip content="Rafraîchir les rôles Discord">
-                        <Button minimal icon="refresh" onClick={() => refreshDiscordRolesClicked()} />
+                    <Tooltip label="Rafraîchir les rôles Discord">
+                        <ActionIcon
+                            variant="subtle"
+                            color="gray"
+                            size="lg"
+                            aria-label="Rafraîchir les rôles Discord"
+                            onClick={refreshDiscordRolesClicked}
+                        >
+                            <IconRefresh size={18} />
+                        </ActionIcon>
                     </Tooltip>
                 )}
-                <Button
-                    minimal
+                <NavButton
                     active={profileLinkActive}
-                    icon="user"
-                    text={session.user.name}
-                    onClick={() => history.push(Routes.profile.create({}))}
+                    icon={<IconUser size={16} />}
+                    label={session.user.name}
+                    onClick={() => navigate(Routes.profile.create({}))}
                 />
-            </NavbarGroup>
-        </Navbar>
+            </Group>
+        </Group>
     )
 }

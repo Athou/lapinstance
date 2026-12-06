@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import type { Raid, RaidTextChannel } from "../api"
 import { client } from "../api/client"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { RaidEdit } from "../components/raids/RaidEdit"
 
-export const RaidEditPage: React.FC<{ raidId: number }> = props => {
+export const RaidEditPage = (props: { raidId: number }) => {
     const [raid, setRaid] = useState<Raid | undefined>()
     const [raidTextChannels, setRaidTextChannels] = useState<RaidTextChannel[]>()
 

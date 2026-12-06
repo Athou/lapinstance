@@ -1,25 +1,10 @@
-import { Button, ButtonGroup } from "@blueprintjs/core"
-import moment from "moment"
-import React from "react"
-import type { Event, EventPropGetter, ToolbarProps } from "react-big-calendar"
-import { Calendar, momentLocalizer } from "react-big-calendar"
-import { Box, Flex } from "reflexbox"
-import styled from "styled-components"
+import type { ScheduleEventData } from "@mantine/schedule"
+import { MonthView } from "@mantine/schedule"
+import dayjs from "dayjs"
+import { useState } from "react"
 import type { Raid } from "../../api"
 import { RaidResetDuration } from "../../api"
 import { raidTypeShortLabels } from "../../api/utils"
-import "./RaidCalendar.css"
-
-const localizer = momentLocalizer(moment)
-
-const ToolbarLabelBox = styled(Box)`
-    align-self: flex-end;
-    margin-bottom: 0.5rem;
-`
-
-const ToolbarButtonGroup = styled(ButtonGroup)`
-    margin-bottom: 0.5rem;
-`
 
 export type RaidReset = {
     date: number
@@ -29,78 +14,54 @@ export type RaidReset = {
 
 type EventPayload = { type: "raid"; raid: Raid } | { type: "reset"; reset: RaidReset }
 
-const Toolbar: React.FC<ToolbarProps> = props => (
-    <Flex>
-        <ToolbarLabelBox flexGrow={1}>{props.label}</ToolbarLabelBox>
-        <Box>
-            <ToolbarButtonGroup>
-                <Button onClick={() => props.onNavigate("PREV")} icon="chevron-left" />
-                <Button onClick={() => props.onNavigate("TODAY")} icon="calendar" />
-                <Button onClick={() => props.onNavigate("NEXT")} icon="chevron-right" />
-            </ToolbarButtonGroup>
-        </Box>
-    </Flex>
-)
+export const RaidCalendar = (props: { raids: Raid[]; resets: RaidReset[]; onRaidSelect: (raidId: number) => void }) => {
+    const [date, setDate] = useState(dayjs().format("YYYY-MM-DD"))
 
-export const RaidCalendar: React.FC<{
-    raids: Raid[]
-    resets: RaidReset[]
-    onRaidSelect: (raidId: number) => void
-}> = props => {
-    const events: Event[] = props.raids.map(raid => {
-        const endDate = new Date(raid.date)
-        endDate.setHours(23, 59, 59, 999)
-        const resource: EventPayload = {
-            type: "raid",
-            raid,
-        }
+    const raidEvents: ScheduleEventData[] = props.raids.map(raid => {
+        const payload: EventPayload = { type: "raid", raid }
         return {
-            title: `${moment(raid.date).format("HH:mm")} ${raidTypeShortLabels[raid.raidType]}${raid.raidSize ?? ""}`,
+            id: `raid-${raid.id}`,
+            title: `${dayjs(raid.date).format("HH:mm")} ${raidTypeShortLabels[raid.raidType]}${raid.raidSize ?? ""}`,
             start: new Date(raid.date),
-            end: endDate,
-            resource,
+            end: dayjs(raid.date).endOf("day").toDate(),
+            color: "blue",
+            payload,
         }
     })
 
-    props.resets.forEach(reset => {
-        const resource: EventPayload = {
-            type: "reset",
-            reset,
-        }
-        events.push({
-            title: `${moment(reset.date).format("HH:mm")} Reset ${reset.label}`,
+    const resetEvents: ScheduleEventData[] = props.resets.map(reset => {
+        const payload: EventPayload = { type: "reset", reset }
+        return {
+            id: `reset-${reset.raidResetDuration}-${reset.date}`,
+            title: `${dayjs(reset.date).format("HH:mm")} Reset ${reset.label}`,
             start: new Date(reset.date),
             end: new Date(reset.date),
-            resource,
-        })
+            color: reset.raidResetDuration === RaidResetDuration.FIVE_DAYS ? "#793122" : "#4CA66B",
+            variant: "filled",
+            payload,
+        }
     })
 
-    const eventPropGetter: EventPropGetter<Event> = event => {
-        const resource = event.resource as EventPayload
-        if (resource.type === "reset") {
-            const color = resource.reset.raidResetDuration === RaidResetDuration.FIVE_DAYS ? "#793122" : "#4CA66B"
-            return {
-                style: {
-                    backgroundColor: color,
-                },
-            }
-        }
-
-        return {}
-    }
-
     return (
-        <Calendar
-            localizer={localizer}
-            events={events}
-            views={["month"]}
-            eventPropGetter={eventPropGetter}
-            onSelectEvent={(e: Event) => {
-                const resource = e.resource as EventPayload
-                if (resource.type === "raid") props.onRaidSelect(resource.raid.id)
+        <MonthView
+            date={date}
+            onDateChange={setDate}
+            events={[...raidEvents, ...resetEvents]}
+            locale="fr"
+            labels={{
+                today: "Aujourd'hui",
+                previous: "Mois précédent",
+                next: "Mois suivant",
+                more: "Plus",
+                moreLabel: count => `+${count} de plus`,
+                noEvents: "Aucun événement",
             }}
-            components={{ toolbar: Toolbar }}
-            popup
+            // only the month view is used, hide the view selector
+            viewSelectProps={{ views: ["month"], style: { display: "none" } }}
+            onEventClick={event => {
+                const payload = event.payload as EventPayload | undefined
+                if (payload?.type === "raid") props.onRaidSelect(payload.raid.id)
+            }}
         />
     )
 }

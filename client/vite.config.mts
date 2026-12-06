@@ -18,19 +18,12 @@ const proxiedPaths = [
 ]
 
 export default defineConfig({
-    // react 16.13 has no automatic jsx runtime (react/jsx-runtime), keep the classic one
-    plugins: [react({ jsxRuntime: "classic" })],
+    plugins: [react()],
     server: {
         // matches server.base-url in the server's application.yml
         port: 3000,
         strictPort: true,
         proxy: Object.fromEntries(proxiedPaths.map(path => [path, { target: backend }])),
-    },
-    css: {
-        lightningcss: {
-            // blueprint 3 css contains invalid selectors (e.g. "::after.bp3-active"), drop them instead of failing
-            errorRecovery: true,
-        },
     },
     build: {
         // output directory copied into the server jar by client/pom.xml

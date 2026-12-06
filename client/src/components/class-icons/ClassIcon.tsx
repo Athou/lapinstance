@@ -1,5 +1,3 @@
-import React from "react"
-import styled from "styled-components"
 import { CharacterClass } from "../../api"
 import deathknight from "./deathknight.png"
 import druid from "./druid.png"
@@ -25,10 +23,6 @@ const classToIcon = {
     [CharacterClass.DEATH_KNIGHT]: deathknight,
 }
 
-const StyledImage = styled.img`
-    vertical-align: middle;
-`
-
-export const ClassIcon: React.FC<{ characterClass: CharacterClass; size?: number }> = props => (
-    <StyledImage src={classToIcon[props.characterClass]} height={props.size ?? 16} />
+export const ClassIcon = (props: { characterClass: CharacterClass; size?: number }) => (
+    <img src={classToIcon[props.characterClass]} alt="" height={props.size ?? 16} style={{ verticalAlign: "middle" }} />
 )

@@ -1,3 +1,8 @@
-import { H2 } from "@blueprintjs/core"
+import { Title } from "@mantine/core"
+import type { ReactNode } from "react"
 
-export const PageTitle = H2
+export const PageTitle = (props: { children: ReactNode }) => (
+    <Title order={2} mb="md">
+        {props.children}
+    </Title>
+)

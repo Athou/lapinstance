@@ -1,15 +1,14 @@
-import { Alert, Card, FormGroup, Switch, Toaster } from "@blueprintjs/core"
+import { ActionIcon, Anchor, Box, Card, Group, Switch, Text, Tooltip } from "@mantine/core"
+import { IconEdit, IconTrash } from "@tabler/icons-react"
+import dayjs from "dayjs"
 import _ from "lodash"
-import React, { useEffect, useState } from "react"
-import Moment from "react-moment"
-import { Link, useHistory } from "react-router-dom"
-import { Box, Flex } from "reflexbox"
-import styled from "styled-components"
+import { useEffect, useState } from "react"
+import { Link, useNavigate } from "react-router"
 import type { Raid, RaidSubscription, UserCharacter } from "../api"
 import { RaidSubscriptionResponse, UserRole } from "../api"
 import { client } from "../api/client"
 import { raidTypeLabels } from "../api/utils"
-import { ActionButton } from "../components/ActionButton"
+import { ConfirmModal } from "../components/ConfirmModal"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { RaidNotificationButton } from "../components/raids/RaidNotificationButton"
@@ -19,17 +18,12 @@ import { SubscriptionList } from "../components/subscriptions/SubscriptionList"
 import { SubscriptionSelection } from "../components/subscriptions/SubscriptionSelection"
 import { UserPicker } from "../components/UserPicker"
 import { useSession } from "../hooks/useSession"
+import { notifyInfo, notifySuccess } from "../notifications"
 import { Routes } from "../Routes"
 
-const toaster = Toaster.create()
-
-const StyledCard = styled(Card)`
-    margin-bottom: 1rem;
-`
-
-export const RaidPage: React.FC<{ raidId: number }> = props => {
+export const RaidPage = (props: { raidId: number }) => {
     const session = useSession()
-    const history = useHistory()
+    const navigate = useNavigate()
 
     const [raid, setRaid] = useState<Raid>()
     const [subscriptions, setSubscriptions] = useState<RaidSubscription[]>([])
@@ -48,9 +42,9 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
         index: i,
     }))
 
-    const editRaid = (raidId: number) => history.push(Routes.raid.edit.create({ raidId: String(raidId) }))
+    const editRaid = (raidId: number) => navigate(Routes.raid.edit.create({ raidId: String(raidId) }))
     const deleteRaid = (raidId: number) =>
-        client.raids.deleteRaid(raidId).then(() => history.push(Routes.raid.list.create({})))
+        client.raids.deleteRaid(raidId).then(() => navigate(Routes.raid.list.create({})))
     const saveSubscription = (character: UserCharacter | undefined, response: RaidSubscriptionResponse | undefined) => {
         if (raid) {
             client.raids
@@ -64,11 +58,7 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
                         const subsWithRemovedUserSubs = subs.filter(s => s.user.id !== impersonatedUserId)
                         return [...subsWithRemovedUserSubs, resp.data]
                     })
-                    toaster.show({
-                        message: "Réponse enregistrée",
-                        icon: "tick",
-                        intent: "success",
-                    })
+                    notifySuccess("Réponse enregistrée")
                 })
         }
     }
@@ -98,57 +88,67 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
                     setSubscriptions(resp.data)
 
                     if (sub.user.id !== impersonatedUserId) {
-                        toaster.show({
-                            message: `${sub.user.name} s'est enregistré`,
-                            icon: "arrow-right",
-                            intent: "primary",
-                        })
+                        notifyInfo(`${sub.user.name} s'est enregistré`)
                     }
                 })
             })
         }
         wsClient.activate()
 
-        return () => wsClient.deactivate()
+        return () => {
+            wsClient.deactivate()
+        }
     }, [props.raidId, impersonatedUserId])
 
     if (loading || !raid) return <Loader />
     return (
         <>
-            <Flex>
-                <Box flexGrow={1}>
-                    <PageTitle>
-                        <div>{`${raidTypeLabels[raid.raidType]} ${raid.raidSize ?? ""}`}</div>
-                        <div>
-                            <Moment format="dddd DD MMMM YYYY HH:mm">{raid.date}</Moment>
-                        </div>
-                    </PageTitle>
-                </Box>
-                <Box>
+            <Group justify="space-between" align="flex-start">
+                <PageTitle>
+                    <div>{`${raidTypeLabels[raid.raidType]} ${raid.raidSize ?? ""}`}</div>
+                    <div>{dayjs(raid.date).format("dddd DD MMMM YYYY HH:mm")}</div>
+                </PageTitle>
+                <Group gap="xs">
                     <RaidParticipantsCopyButton subscriptions={participants} />
                     {session.hasRole(UserRole.ADMIN) && (
                         <>
                             <RaidNotificationButton raidId={raid.id} />
-                            <ActionButton onClick={() => editRaid(raid.id)} icon="edit" marginRight />
-                            <ActionButton onClick={() => setDeleteAlertOpen(true)} icon="trash" intent="danger" />
-                            <Alert
-                                confirmButtonText="Effacer"
-                                cancelButtonText="Annuler"
-                                icon="trash"
-                                intent="danger"
-                                isOpen={deleteAlertOpen}
+                            <Tooltip label="Modifier">
+                                <ActionIcon
+                                    variant="default"
+                                    size="lg"
+                                    aria-label="Modifier"
+                                    onClick={() => editRaid(raid.id)}
+                                >
+                                    <IconEdit size={18} />
+                                </ActionIcon>
+                            </Tooltip>
+                            <Tooltip label="Effacer">
+                                <ActionIcon
+                                    variant="filled"
+                                    color="red"
+                                    size="lg"
+                                    aria-label="Effacer"
+                                    onClick={() => setDeleteAlertOpen(true)}
+                                >
+                                    <IconTrash size={18} />
+                                </ActionIcon>
+                            </Tooltip>
+                            <ConfirmModal
+                                opened={deleteAlertOpen}
+                                confirmLabel="Effacer"
                                 onCancel={() => setDeleteAlertOpen(false)}
                                 onConfirm={() => deleteRaid(raid.id)}
                             >
-                                <p>Effacer le raid ?</p>
-                            </Alert>
+                                Effacer le raid ?
+                            </ConfirmModal>
                         </>
                     )}
-                </Box>
-            </Flex>
+                </Group>
+            </Group>
 
-            <StyledCard>
-                <p>{raid.comment}</p>
+            <Card withBorder mb="md">
+                {raid.comment && <Text mb="md">{raid.comment}</Text>}
 
                 <SubscriptionList subscriptions={subscriptionModels} showIndexes={showIndexes} />
                 <Switch
@@ -156,21 +156,27 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
                     label="Ordre d'inscription"
                     onChange={() => setShowIndexes(!showIndexes)}
                 />
-            </StyledCard>
+            </Card>
 
-            <StyledCard>
+            <Card withBorder mb="md">
                 {impersonatedUserCharacters.length === 0 ? (
-                    <div>
-                        <span>Pour participer à ce raid, crée un personnage sur ta </span>
-                        <Link to={Routes.profile.create({})}>page de profil</Link>
-                        <span>.</span>
-                    </div>
+                    <Text>
+                        Pour participer à ce raid, crée un personnage sur ta{" "}
+                        <Anchor component={Link} to={Routes.profile.create({})}>
+                            page de profil
+                        </Anchor>
+                        .
+                    </Text>
                 ) : (
                     <>
                         {session.hasRole(UserRole.ADMIN) && (
-                            <FormGroup label="Se faire passer pour">
-                                <UserPicker userId={impersonatedUserId} onChange={id => setImpersonatedUserId(id)} />
-                            </FormGroup>
+                            <Box mb="md" maw={300}>
+                                <UserPicker
+                                    label="Se faire passer pour"
+                                    userId={impersonatedUserId}
+                                    onChange={id => setImpersonatedUserId(id)}
+                                />
+                            </Box>
                         )}
                         <SubscriptionSelection
                             subscription={subscription}
@@ -179,7 +185,7 @@ export const RaidPage: React.FC<{ raidId: number }> = props => {
                         />
                     </>
                 )}
-            </StyledCard>
+            </Card>
         </>
     )
 }

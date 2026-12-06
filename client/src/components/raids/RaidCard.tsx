@@ -1,23 +1,17 @@
-import { Card, H5, H6 } from "@blueprintjs/core"
-import React from "react"
-import Moment from "react-moment"
-import { Box, Flex } from "reflexbox"
-import styled from "styled-components"
+import { Card, Group, Text, Title } from "@mantine/core"
+import dayjs from "dayjs"
+import type { ReactNode } from "react"
 import type { Raid, RaidSubscription } from "../../api"
 import { raidTypeLabels } from "../../api/utils"
 import { ResponseIcon } from "../response-icons/ResponseIcon"
 import { SpecIcon } from "../spec-icons/SpecIcon"
 
-const StyledCard = styled(Card)`
-    margin-bottom: 1em;
-`
-
-export const RaidCard: React.FC<{
+export const RaidCard = (props: {
     raid: Raid
     userSubscription?: RaidSubscription
     onClick: (raidId: number) => void
-}> = props => {
-    let icon: React.ReactNode
+}) => {
+    let icon: ReactNode
     if (props.userSubscription) {
         if (props.userSubscription.character) {
             icon = <SpecIcon spec={props.userSubscription.character.spec} />
@@ -27,17 +21,15 @@ export const RaidCard: React.FC<{
     }
 
     return (
-        <StyledCard elevation={2} interactive onClick={() => props.onClick(props.raid.id)}>
-            <Flex>
-                <Box flexGrow={1}>
-                    <H5>{`${raidTypeLabels[props.raid.raidType]} ${props.raid.raidSize ?? ""}`}</H5>
-                </Box>
-                <Box>{icon}</Box>
-            </Flex>
-            <H6 muted>
-                <Moment format="dddd DD MMMM YYYY HH:mm">{props.raid.date}</Moment>
-            </H6>
-            <p>{props.raid.comment}</p>
-        </StyledCard>
+        <Card withBorder shadow="sm" mb="md" style={{ cursor: "pointer" }} onClick={() => props.onClick(props.raid.id)}>
+            <Group justify="space-between" wrap="nowrap">
+                <Title order={5}>{`${raidTypeLabels[props.raid.raidType]} ${props.raid.raidSize ?? ""}`}</Title>
+                {icon}
+            </Group>
+            <Text size="sm" c="dimmed">
+                {dayjs(props.raid.date).format("dddd DD MMMM YYYY HH:mm")}
+            </Text>
+            {props.raid.comment && <Text mt="xs">{props.raid.comment}</Text>}
+        </Card>
     )
 }

@@ -1,14 +1,13 @@
-import { Button, Checkbox, Classes, Dialog } from "@blueprintjs/core"
+import { ActionIcon, Button, Checkbox, Group, Modal, SimpleGrid, Stack, Tooltip } from "@mantine/core"
+import { IconBell } from "@tabler/icons-react"
 import _ from "lodash"
-import React, { useState } from "react"
-import { Col, Grid, Row } from "react-flexbox-grid"
+import { useState } from "react"
 import type { User } from "../../api"
 import { client } from "../../api/client"
-import { ActionButton } from "../ActionButton"
 
 type SelectableUser = User & { selected: boolean }
 
-export const RaidNotificationButton: React.FC<{ raidId: number }> = props => {
+export const RaidNotificationButton = (props: { raidId: number }) => {
     const [users, setUsers] = useState<SelectableUser[]>([])
     const [open, setOpen] = useState(false)
 
@@ -38,36 +37,38 @@ export const RaidNotificationButton: React.FC<{ raidId: number }> = props => {
 
     return (
         <>
-            <ActionButton onClick={notificationButtonClicked} icon="notifications" marginRight />
-            <Dialog isOpen={open}>
-                <div className={Classes.DIALOG_HEADER}>Envoyer des rappels d'inscription</div>
-                <div className={Classes.DIALOG_BODY}>
-                    <Grid>
-                        <Row>
-                            {usersChunks.map(chunk => (
-                                <Col md key={chunk[0].id}>
-                                    {chunk.map(u => (
-                                        <Checkbox
-                                            key={u.id}
-                                            label={u.name}
-                                            checked={u.selected}
-                                            onChange={() => checkboxClicked(u)}
-                                        />
-                                    ))}
-                                </Col>
+            <Tooltip label="Envoyer des rappels d'inscription">
+                <ActionIcon
+                    variant="default"
+                    size="lg"
+                    aria-label="Envoyer des rappels d'inscription"
+                    onClick={notificationButtonClicked}
+                >
+                    <IconBell size={18} />
+                </ActionIcon>
+            </Tooltip>
+            <Modal opened={open} onClose={() => setOpen(false)} title="Envoyer des rappels d'inscription" size="auto">
+                <SimpleGrid cols={{ base: 1, sm: Math.max(usersChunks.length, 1) }}>
+                    {usersChunks.map(chunk => (
+                        <Stack gap="xs" key={chunk[0].id}>
+                            {chunk.map(u => (
+                                <Checkbox
+                                    key={u.id}
+                                    label={u.name}
+                                    checked={u.selected}
+                                    onChange={() => checkboxClicked(u)}
+                                />
                             ))}
-                        </Row>
-                    </Grid>
-                </div>
-                <div className={Classes.DIALOG_FOOTER}>
-                    <div className={Classes.DIALOG_FOOTER_ACTIONS}>
-                        <Button onClick={() => setOpen(false)}>Fermer</Button>
-                        <Button onClick={sendNotifications} intent="primary">
-                            Envoyer
-                        </Button>
-                    </div>
-                </div>
-            </Dialog>
+                        </Stack>
+                    ))}
+                </SimpleGrid>
+                <Group justify="flex-end" mt="md">
+                    <Button variant="default" onClick={() => setOpen(false)}>
+                        Fermer
+                    </Button>
+                    <Button onClick={sendNotifications}>Envoyer</Button>
+                </Group>
+            </Modal>
         </>
     )
 }

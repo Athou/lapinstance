@@ -1,25 +1,20 @@
-import { Alert, Button, H4, Switch, Toaster } from "@blueprintjs/core"
-import React, { useEffect, useState } from "react"
-import { Col, Row } from "react-flexbox-grid"
-import styled from "styled-components"
+import { Box, Button, Grid, Switch, Title } from "@mantine/core"
+import { useEffect, useState } from "react"
 import type { User, UserCharacter } from "../api"
 import { CharacterSpec, UserRole } from "../api"
 import { client } from "../api/client"
+import { ConfirmModal } from "../components/ConfirmModal"
 import { CharacterCard } from "../components/characters/CharacterCard"
 import { CharacterEdit } from "../components/characters/CharacterEdit"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { useSession } from "../hooks/useSession"
+import { notifySuccess } from "../notifications"
 
 type EditableUserCharacter = UserCharacter & { editMode: boolean }
-const toaster = Toaster.create()
 const NEW_CHARACTER_ID = 0
 
-const CardWrapper = styled.div`
-    margin-bottom: 1rem;
-`
-
-export const UserPage: React.FC<{ userId: number }> = props => {
+export const UserPage = (props: { userId: number }) => {
     const [user, setUser] = useState<User>()
     const [characters, setCharacters] = useState<EditableUserCharacter[]>([])
     const [disablingConfirmationOpen, setDisablingConfirmationOpen] = useState(false)
@@ -77,11 +72,7 @@ export const UserPage: React.FC<{ userId: number }> = props => {
                         existing.id !== resp.data.id ? existing : { ...resp.data, editMode: false }
                     )
                 })
-                toaster.show({
-                    message: "Personnage enregistré",
-                    intent: "success",
-                    icon: "tick",
-                })
+                notifySuccess("Personnage enregistré")
             })
     }
 
@@ -121,27 +112,28 @@ export const UserPage: React.FC<{ userId: number }> = props => {
 
             {session.hasRole(UserRole.ADMIN) && (
                 <Switch
+                    mb="md"
                     checked={!user.disabled}
                     label="Actif"
                     onChange={() => (user.disabled ? enableUser() : setDisablingConfirmationOpen(true))}
                 />
             )}
-            <Alert
-                cancelButtonText="Annuler"
-                confirmButtonText="Désactiver"
-                intent="danger"
-                isOpen={disablingConfirmationOpen}
+            <ConfirmModal
+                opened={disablingConfirmationOpen}
+                confirmLabel="Désactiver"
                 onCancel={() => setDisablingConfirmationOpen(false)}
                 onConfirm={() => disableUser()}
             >
                 Désactiver le compte de {user.name} ?
-            </Alert>
+            </ConfirmModal>
 
-            <H4>Personnages</H4>
-            <Row>
-                <Col md={6}>
+            <Title order={4} mb="sm">
+                Personnages
+            </Title>
+            <Grid>
+                <Grid.Col span={{ base: 12, md: 6 }}>
                     {characters.map(char => (
-                        <CardWrapper key={char.id}>
+                        <Box key={char.id} mb="md">
                             {char.editMode ? (
                                 <CharacterEdit
                                     character={char}
@@ -155,11 +147,11 @@ export const UserPage: React.FC<{ userId: number }> = props => {
                                     onEdit={() => editCharacter(char.id)}
                                 />
                             )}
-                        </CardWrapper>
+                        </Box>
                     ))}
-                    {showAddButton && <Button intent="primary" text="Créer un personnage" onClick={addCharacter} />}
-                </Col>
-            </Row>
+                    {showAddButton && <Button onClick={addCharacter}>Créer un personnage</Button>}
+                </Grid.Col>
+            </Grid>
         </>
     )
 }

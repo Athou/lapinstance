@@ -1,9 +1,7 @@
-import { Button, H4, Switch } from "@blueprintjs/core"
-import moment from "moment"
-import React, { useEffect, useState } from "react"
-import { Col, Row } from "react-flexbox-grid"
-import { useHistory } from "react-router-dom"
-import styled from "styled-components"
+import { Box, Button, Grid, Group, Switch, Title } from "@mantine/core"
+import dayjs from "dayjs"
+import { useEffect, useState } from "react"
+import { useNavigate } from "react-router"
 import type { Raid, RaidSubscription } from "../api"
 import { RaidResetDuration, UserRole } from "../api"
 import { client } from "../api/client"
@@ -15,11 +13,7 @@ import { RaidCard } from "../components/raids/RaidCard"
 import { useSession } from "../hooks/useSession"
 import { Routes } from "../Routes"
 
-const RaidSection = styled.div`
-    margin-bottom: 2rem;
-`
-
-export const RaidsPage: React.FC = () => {
+export const RaidsPage = () => {
     const [raids, setRaids] = useState<Raid[]>([])
     const [raidResets, setRaidResets] = useState<RaidReset[]>([])
     const [raidResetFilter, setRaidResetFilter] = useState<Map<RaidResetDuration, boolean>>(
@@ -27,15 +21,15 @@ export const RaidsPage: React.FC = () => {
     )
     const [userSubscriptions, setUserSubscriptions] = useState<RaidSubscription[]>()
     const [loading, setLoading] = useState(false)
-    const history = useHistory()
+    const navigate = useNavigate()
     const session = useSession()
-    const showRaid = (raidId: number) => history.push(Routes.raid.show.create({ raidId: String(raidId) }))
+    const showRaid = (raidId: number) => navigate(Routes.raid.show.create({ raidId: String(raidId) }))
 
     useEffect(() => {
         setLoading(true)
 
-        const raidResetFrom = moment().subtract(1, "month").startOf("month").valueOf()
-        const raidResetUntil = moment().add(1, "month").endOf("month").valueOf()
+        const raidResetFrom = dayjs().subtract(1, "month").startOf("month").valueOf()
+        const raidResetUntil = dayjs().add(1, "month").endOf("month").valueOf()
 
         Promise.all([
             client.raids.findAllRaids(),
@@ -77,14 +71,21 @@ export const RaidsPage: React.FC = () => {
     const futureRaids = raids.filter(raid => now < raid.date).sort((a, b) => a.date - b.date)
     const filteredRaidResets = raidResets.filter(reset => raidResetFilter.get(reset.raidResetDuration))
 
+    const toggleRaidResetFilter = (duration: RaidResetDuration) => {
+        raidResetFilter.set(duration, !raidResetFilter.get(duration))
+        setRaidResetFilter(new Map(raidResetFilter))
+    }
+
     if (loading) return <Loader />
     return (
         <>
             <PageTitle>Raids</PageTitle>
-            <Row>
-                <Col md={3}>
-                    <RaidSection>
-                        <H4>Raids à venir</H4>
+            <Grid>
+                <Grid.Col span={{ base: 12, md: 3 }}>
+                    <Box mb="xl">
+                        <Title order={4} mb="sm">
+                            Raids à venir
+                        </Title>
                         {futureRaids.map(raid => (
                             <RaidCard
                                 key={raid.id}
@@ -94,39 +95,29 @@ export const RaidsPage: React.FC = () => {
                             />
                         ))}
                         {session.hasRole(UserRole.ADMIN) && (
-                            <Button onClick={() => history.push(Routes.raid.new.create({}))}>Nouveau raid</Button>
+                            <Button onClick={() => navigate(Routes.raid.new.create({}))}>Nouveau raid</Button>
                         )}
-                    </RaidSection>
-                </Col>
-                <Col md={9}>
-                    <H4>Calendrier</H4>
+                    </Box>
+                </Grid.Col>
+                <Grid.Col span={{ base: 12, md: 9 }}>
+                    <Title order={4} mb="sm">
+                        Calendrier
+                    </Title>
                     <RaidCalendar raids={raids} resets={filteredRaidResets} onRaidSelect={raidId => showRaid(raidId)} />
-                    <Switch
-                        inline
-                        checked={raidResetFilter.get(RaidResetDuration.FIVE_DAYS)}
-                        onClick={() => {
-                            raidResetFilter.set(
-                                RaidResetDuration.FIVE_DAYS,
-                                !raidResetFilter.get(RaidResetDuration.FIVE_DAYS)
-                            )
-                            setRaidResetFilter(new Map(raidResetFilter))
-                        }}
-                        label="Reset 5J"
-                    />
-                    <Switch
-                        inline
-                        checked={raidResetFilter.get(RaidResetDuration.THREE_DAYS)}
-                        onClick={() => {
-                            raidResetFilter.set(
-                                RaidResetDuration.THREE_DAYS,
-                                !raidResetFilter.get(RaidResetDuration.THREE_DAYS)
-                            )
-                            setRaidResetFilter(new Map(raidResetFilter))
-                        }}
-                        label="Reset 3J"
-                    />
-                </Col>
-            </Row>
+                    <Group mt="md">
+                        <Switch
+                            checked={raidResetFilter.get(RaidResetDuration.FIVE_DAYS) ?? false}
+                            onChange={() => toggleRaidResetFilter(RaidResetDuration.FIVE_DAYS)}
+                            label="Reset 5J"
+                        />
+                        <Switch
+                            checked={raidResetFilter.get(RaidResetDuration.THREE_DAYS) ?? false}
+                            onChange={() => toggleRaidResetFilter(RaidResetDuration.THREE_DAYS)}
+                            label="Reset 3J"
+                        />
+                    </Group>
+                </Grid.Col>
+            </Grid>
         </>
     )
 }

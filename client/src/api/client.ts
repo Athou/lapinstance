@@ -1,7 +1,7 @@
-import { Toaster } from "@blueprintjs/core"
 import { Client } from "@stomp/stompjs"
 import type { AxiosError } from "axios"
 import axios from "axios"
+import { notifyError } from "../notifications"
 import {
     AxiosRaidControllerClient,
     AxiosRaidTextChannelControllerClient,
@@ -12,17 +12,11 @@ import {
     AxiosUserControllerClient,
 } from "."
 
-const toaster = Toaster.create()
-
 const axiosInstance = axios.create()
 axiosInstance.interceptors.response.use(
     response => response,
-    (error: AxiosError) => {
-        toaster.show({
-            message: `Erreur: ${error.response?.data.message}`,
-            icon: "error",
-            intent: "danger",
-        })
+    (error: AxiosError<{ message?: string }>) => {
+        notifyError(`Erreur: ${error.response?.data.message}`)
         return Promise.reject(error)
     }
 )

@@ -1,22 +1,22 @@
-import { Card, Checkbox, FormGroup, HTMLSelect, InputGroup } from "@blueprintjs/core"
-import React, { useState } from "react"
+import { Button, Card, Checkbox, Group, NativeSelect, Stack, TextInput } from "@mantine/core"
+import type { FormEvent } from "react"
+import { useState } from "react"
 import type { CharacterSpec, UserCharacter } from "../../api"
 import { CharacterSpecs, characterSpecLabels } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
-import { ActionButton } from "../ActionButton"
 
-export const CharacterEdit: React.FC<{
+export const CharacterEdit = (props: {
     character: UserCharacter
     onSave: (character: UserCharacter) => void
     onCancel: () => void
-}> = props => {
+}) => {
     const [name, setName] = useState(props.character.name)
     const [spec, setSpec] = useState(props.character.spec)
     const [main, setMain] = useState(props.character.main)
 
     const session = useSession()
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
         props.onSave({
             id: props.character.id,
@@ -28,30 +28,27 @@ export const CharacterEdit: React.FC<{
     }
 
     return (
-        <Card elevation={2}>
+        <Card withBorder shadow="sm">
             <form onSubmit={handleSubmit}>
-                <FormGroup label="Nom">
-                    <InputGroup
-                        required
-                        value={name}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+                <Stack gap="sm">
+                    <TextInput label="Nom" required value={name} onChange={e => setName(e.currentTarget.value)} />
+
+                    <NativeSelect
+                        label="Spec"
+                        value={spec}
+                        onChange={e => setSpec(e.currentTarget.value as CharacterSpec)}
+                        data={CharacterSpecs.map(s => ({ value: s, label: characterSpecLabels[s] }))}
                     />
-                </FormGroup>
 
-                <FormGroup label="Spec">
-                    <HTMLSelect value={spec} onChange={e => setSpec(e.target.value as CharacterSpec)}>
-                        {CharacterSpecs.map(s => (
-                            <option key={s} value={s}>
-                                {characterSpecLabels[s]}
-                            </option>
-                        ))}
-                    </HTMLSelect>
-                </FormGroup>
+                    <Checkbox label="Main" checked={main} onChange={() => setMain(!main)} />
 
-                <Checkbox label="Main" checked={main} onChange={() => setMain(!main)} />
-
-                <ActionButton intent="primary" type="submit" text="Sauver" marginRight />
-                <ActionButton text="Annuler" onClick={props.onCancel} />
+                    <Group gap="xs">
+                        <Button type="submit">Sauver</Button>
+                        <Button variant="default" onClick={props.onCancel}>
+                            Annuler
+                        </Button>
+                    </Group>
+                </Stack>
             </form>
         </Card>
     )

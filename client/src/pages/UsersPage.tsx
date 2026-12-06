@@ -1,8 +1,8 @@
-import { HTMLTable, Icon } from "@blueprintjs/core"
+import { Table, Text } from "@mantine/core"
+import { IconCheck, IconX } from "@tabler/icons-react"
 import _ from "lodash"
-import React, { useEffect, useState } from "react"
-import { useHistory } from "react-router-dom"
-import styled from "styled-components"
+import { Fragment, useEffect, useState } from "react"
+import { useNavigate } from "react-router"
 import type { UserCharacter } from "../api"
 import { client } from "../api/client"
 import { Loader } from "../components/Loader"
@@ -10,20 +10,17 @@ import { PageTitle } from "../components/PageTitle"
 import { SpecIcon } from "../components/spec-icons/SpecIcon"
 import { Routes } from "../Routes"
 
-const StyledTable = styled(HTMLTable)`
-    width: 100%;
-`
+const CharacterName = (props: { name: string }) => (
+    <Text span ml={4} mr="xs">
+        {props.name}
+    </Text>
+)
 
-const StyledCharacterName = styled.span`
-    margin-left: 0.2rem;
-    margin-right: 0.5rem;
-`
-
-export const UsersPage: React.FC = () => {
+export const UsersPage = () => {
     const [userCharacters, setUserCharacters] = useState<UserCharacter[]>([])
     const [loading, setLoading] = useState(false)
 
-    const history = useHistory()
+    const navigate = useNavigate()
 
     useEffect(() => {
         setLoading(true)
@@ -49,26 +46,31 @@ export const UsersPage: React.FC = () => {
             .sort((a, b) => a.name.localeCompare(b.name))
 
         return (
-            <tr onClick={() => history.push(Routes.user.show.create({ userId: String(char.user.id) }))}>
-                <td>
+            <Table.Tr
+                key={char.id}
+                style={{ cursor: "pointer" }}
+                onClick={() => navigate(Routes.user.show.create({ userId: String(char.user.id) }))}
+            >
+                <Table.Td>
                     <SpecIcon spec={char.spec} />
-                    <StyledCharacterName>{char.name}</StyledCharacterName>
-                </td>
-                <td>
+                    <CharacterName name={char.name} />
+                </Table.Td>
+                <Table.Td>
                     {rerolls.map(r => (
-                        <React.Fragment key={r.id}>
+                        <Fragment key={r.id}>
                             <SpecIcon spec={r.spec} />
-                            <StyledCharacterName>{r.name}</StyledCharacterName>
-                        </React.Fragment>
+                            <CharacterName name={r.name} />
+                        </Fragment>
                     ))}
-                </td>
-                <td>
-                    <Icon
-                        icon={char.user.disabled ? "cross" : "tick"}
-                        intent={char.user.disabled ? "danger" : "success"}
-                    />
-                </td>
-            </tr>
+                </Table.Td>
+                <Table.Td>
+                    {char.user.disabled ? (
+                        <IconX size={18} color="var(--mantine-color-red-6)" />
+                    ) : (
+                        <IconCheck size={18} color="var(--mantine-color-green-6)" />
+                    )}
+                </Table.Td>
+            </Table.Tr>
         )
     }
 
@@ -76,16 +78,16 @@ export const UsersPage: React.FC = () => {
     return (
         <>
             <PageTitle>Joueurs</PageTitle>
-            <StyledTable interactive>
-                <thead>
-                    <tr>
-                        <th>Joueur</th>
-                        <th>Rerolls</th>
-                        <th>Actif</th>
-                    </tr>
-                </thead>
-                <tbody>{userCharacters.filter(c => c.main).map(c => row(c))}</tbody>
-            </StyledTable>
+            <Table highlightOnHover>
+                <Table.Thead>
+                    <Table.Tr>
+                        <Table.Th>Joueur</Table.Th>
+                        <Table.Th>Rerolls</Table.Th>
+                        <Table.Th>Actif</Table.Th>
+                    </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>{userCharacters.filter(c => c.main).map(c => row(c))}</Table.Tbody>
+            </Table>
         </>
     )
 }

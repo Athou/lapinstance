@@ -1,5 +1,3 @@
-import React from "react"
-import styled from "styled-components"
 import { CharacterSpec } from "../../api"
 import deathknight_blood from "./deathknight_blood.png"
 import deathknight_frost from "./deathknight_frost.png"
@@ -47,10 +45,6 @@ const specToIcon = {
     [CharacterSpec.DEATH_KNIGHT_UNHOLY]: deathknight_unholy,
 }
 
-const StyledImage = styled.img`
-    vertical-align: middle;
-`
-
-export const SpecIcon: React.FC<{ spec: CharacterSpec; size?: number }> = props => (
-    <StyledImage src={specToIcon[props.spec]} height={props.size ?? 16} />
+export const SpecIcon = (props: { spec: CharacterSpec; size?: number }) => (
+    <img src={specToIcon[props.spec]} alt="" height={props.size ?? 16} style={{ verticalAlign: "middle" }} />
 )

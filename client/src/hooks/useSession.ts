@@ -1,4 +1,4 @@
-import { atom, useAtom } from "jotai"
+import { atom, useAtomValue } from "jotai"
 import type { User, UserRole } from "../api"
 import { client } from "../api/client"
 
@@ -8,7 +8,7 @@ type Session = {
     hasRole: (role: UserRole) => boolean
 }
 
-const sessionAtom = atom<Session>(async () => {
+const sessionAtom = atom(async (): Promise<Session> => {
     const resp = await client.sessions.getCurrentUser()
     return {
         user: resp.data.user,
@@ -17,4 +17,4 @@ const sessionAtom = atom<Session>(async () => {
     }
 })
 
-export const useSession = () => useAtom(sessionAtom)[0]
+export const useSession = () => useAtomValue(sessionAtom)

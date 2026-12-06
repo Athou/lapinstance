@@ -1,21 +1,20 @@
-import { Button, MenuItem } from "@blueprintjs/core"
-import { Select } from "@blueprintjs/select"
+import type { ComboboxItem, OptionsFilter } from "@mantine/core"
+import { Select } from "@mantine/core"
 import _ from "lodash"
-import React, { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import type { User } from "../api"
 import { client } from "../api/client"
 import { useSession } from "../hooks/useSession"
 
-const UserSelect = Select.ofType<User>()
 const normalizeForSearch = (str: string) => _.deburr(str).toLowerCase()
 
-export const UserPicker: React.FC<{
-    userId: number
-    onChange: (id: number) => void
-}> = props => {
+// accent and case insensitive search
+const filter: OptionsFilter = ({ options, search }) =>
+    (options as ComboboxItem[]).filter(o => normalizeForSearch(o.label).includes(normalizeForSearch(search)))
+
+export const UserPicker = (props: { label?: string; userId: number; onChange: (id: number) => void }) => {
     const session = useSession()
     const [users, setUsers] = useState<User[]>()
-    const selectedUser = users?.find(u => u.id === props.userId)
 
     useEffect(() => {
         client.users.findAllUsers().then(resp => {
@@ -25,26 +24,16 @@ export const UserPicker: React.FC<{
         })
     }, [session.user.id])
 
+    if (!users) return null
     return (
-        <>
-            {users && (
-                <UserSelect
-                    activeItem={selectedUser}
-                    items={users}
-                    onItemSelect={u => props.onChange(u.id)}
-                    itemPredicate={(query, user) => normalizeForSearch(user.name).includes(normalizeForSearch(query))}
-                    itemRenderer={(u, { modifiers }) => (
-                        <MenuItem
-                            active={modifiers.active}
-                            key={u.id}
-                            text={u.name}
-                            onClick={() => props.onChange(u.id)}
-                        />
-                    )}
-                >
-                    <Button text={selectedUser?.name} rightIcon="caret-down" />
-                </UserSelect>
-            )}
-        </>
+        <Select
+            label={props.label}
+            searchable
+            allowDeselect={false}
+            filter={filter}
+            data={users.map(u => ({ value: String(u.id), label: u.name }))}
+            value={String(props.userId)}
+            onChange={value => value && props.onChange(Number(value))}
+        />
     )
 }

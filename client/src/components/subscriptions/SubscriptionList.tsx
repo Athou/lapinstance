@@ -1,59 +1,29 @@
-import { H4, H5, Tag, Tooltip } from "@blueprintjs/core"
+import { Anchor, Badge, Box, SimpleGrid, Text, Title, Tooltip } from "@mantine/core"
+import dayjs from "dayjs"
 import _ from "lodash"
-import React from "react"
-import { Col, Grid, Row } from "react-flexbox-grid"
-import Moment from "react-moment"
-import { useHistory } from "react-router-dom"
-import styled from "styled-components"
+import { useNavigate } from "react-router"
 import type { RaidSubscription } from "../../api"
 import { CharacterRole, characterRoleLabels, specToRoleMapping } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
 import { Routes } from "../../Routes"
 import { SpecIcon } from "../spec-icons/SpecIcon"
 
-const CharacterName = styled.span`
-    margin-left: 0.2rem;
-    color: ${(props: { user: boolean }) => (props.user ? "yellow" : "inherit")};
-    &:hover {
-        text-decoration: underline;
-        cursor: pointer;
-    }
-`
-
-const MainCharacterName = styled.span`
-    color: gray;
-    margin-left: 0.2rem;
-    font-size: 80%;
-`
-
-const CharactersWrapper = styled.div`
-    margin-bottom: 2rem;
-`
-
-const StyledTag = styled(Tag)`
-    margin: 0 0.5rem;
-`
-
 export type SubscriptionModel = RaidSubscription & {
     mainCharacterName?: string
     index: number
 }
 
-const RaidSubscriptionOrder: React.FC<{ index: number; date: number }> = props => (
-    <Tooltip content={<Moment format="DD/MM/YYYY HH:mm">{props.date}</Moment>}>
-        <StyledTag minimal round>
+const RaidSubscriptionOrder = (props: { index: number; date: number }) => (
+    <Tooltip label={dayjs(props.date).format("DD/MM/YYYY HH:mm")}>
+        <Badge variant="light" color="gray" radius="xl" mx={6}>
             {props.index + 1}
-        </StyledTag>
+        </Badge>
     </Tooltip>
 )
 
-const RaidSubscriptionList: React.FC<{
-    title: string
-    subscriptions: SubscriptionModel[]
-    showIndexes: boolean
-}> = props => {
+const RaidSubscriptionList = (props: { title: string; subscriptions: SubscriptionModel[]; showIndexes: boolean }) => {
     const session = useSession()
-    const history = useHistory()
+    const navigate = useNavigate()
 
     const sortedSubscriptions = _.sortBy(
         props.subscriptions,
@@ -64,30 +34,34 @@ const RaidSubscriptionList: React.FC<{
     )
 
     return (
-        <>
-            <H5>{`${props.title} (${sortedSubscriptions.length})`}</H5>
-            <CharactersWrapper>
-                {sortedSubscriptions.map(sub => (
-                    <div key={sub.id}>
-                        {sub.character && <SpecIcon spec={sub.character.spec} />}
-                        {props.showIndexes && <RaidSubscriptionOrder index={sub.index} date={sub.date} />}
-                        <CharacterName
-                            user={session.user.id === sub.user.id}
-                            onClick={() => history.push(Routes.user.show.create({ userId: String(sub.user.id) }))}
-                        >
-                            {sub.character?.name ?? sub.mainCharacterName ?? sub.user.name}
-                        </CharacterName>
-                        {sub.character && !sub.character.main && sub.mainCharacterName && (
-                            <MainCharacterName>{sub.mainCharacterName}</MainCharacterName>
-                        )}
-                    </div>
-                ))}
-            </CharactersWrapper>
-        </>
+        <Box mb="xl">
+            <Title order={5} mb="xs">{`${props.title} (${sortedSubscriptions.length})`}</Title>
+            {sortedSubscriptions.map(sub => (
+                <div key={sub.id}>
+                    {sub.character && <SpecIcon spec={sub.character.spec} />}
+                    {props.showIndexes && <RaidSubscriptionOrder index={sub.index} date={sub.date} />}
+                    <Anchor
+                        component="button"
+                        type="button"
+                        ml={4}
+                        underline="hover"
+                        c={session.user.id === sub.user.id ? "yellow" : "inherit"}
+                        onClick={() => navigate(Routes.user.show.create({ userId: String(sub.user.id) }))}
+                    >
+                        {sub.character?.name ?? sub.mainCharacterName ?? sub.user.name}
+                    </Anchor>
+                    {sub.character && !sub.character.main && sub.mainCharacterName && (
+                        <Text span c="dimmed" ml={4} fz="80%">
+                            {sub.mainCharacterName}
+                        </Text>
+                    )}
+                </div>
+            ))}
+        </Box>
     )
 }
 
-export const SubscriptionList: React.FC<{ subscriptions: SubscriptionModel[]; showIndexes: boolean }> = props => {
+export const SubscriptionList = (props: { subscriptions: SubscriptionModel[]; showIndexes: boolean }) => {
     const presents = props.subscriptions.filter(sub => sub.response === "PRESENT")
     const absents = props.subscriptions.filter(sub => sub.response === "ABSENT")
     const lates = props.subscriptions.filter(sub => sub.response === "LATE")
@@ -101,27 +75,20 @@ export const SubscriptionList: React.FC<{ subscriptions: SubscriptionModel[]; sh
 
     return (
         <>
-            <H4>Inscrits ({presents.length})</H4>
-            <Grid>
-                <Row>
-                    <Col xs>{roleList(CharacterRole.TANK)}</Col>
-                    <Col xs>{roleList(CharacterRole.MELEE)}</Col>
-                    <Col xs>{roleList(CharacterRole.RANGED)}</Col>
-                    <Col xs>{roleList(CharacterRole.HEAL)}</Col>
-                </Row>
-                <Row>
-                    <Col xs>
-                        <RaidSubscriptionList title="En retard" subscriptions={lates} showIndexes={props.showIndexes} />
-                    </Col>
-                    <Col xs>
-                        <RaidSubscriptionList title="Bench" subscriptions={benches} showIndexes={props.showIndexes} />
-                    </Col>
-                    <Col xs>
-                        <RaidSubscriptionList title="Absents" subscriptions={absents} showIndexes={props.showIndexes} />
-                    </Col>
-                    <Col xs />
-                </Row>
-            </Grid>
+            <Title order={4} mb="sm">
+                Inscrits ({presents.length})
+            </Title>
+            <SimpleGrid cols={{ base: 2, md: 4 }}>
+                {roleList(CharacterRole.TANK)}
+                {roleList(CharacterRole.MELEE)}
+                {roleList(CharacterRole.RANGED)}
+                {roleList(CharacterRole.HEAL)}
+            </SimpleGrid>
+            <SimpleGrid cols={{ base: 2, md: 4 }}>
+                <RaidSubscriptionList title="En retard" subscriptions={lates} showIndexes={props.showIndexes} />
+                <RaidSubscriptionList title="Bench" subscriptions={benches} showIndexes={props.showIndexes} />
+                <RaidSubscriptionList title="Absents" subscriptions={absents} showIndexes={props.showIndexes} />
+            </SimpleGrid>
         </>
     )
 }

@@ -1,8 +1,5 @@
-import React from "react"
-import { Grid } from "react-flexbox-grid"
-import { Redirect, Route, HashRouter as Router, Switch } from "react-router-dom"
-import styled from "styled-components"
-import "./App.css"
+import { Box, Container } from "@mantine/core"
+import { HashRouter, Navigate, Route, Routes as RouterRoutes, useParams } from "react-router"
 import { Header } from "./components/Header"
 import { useSession } from "./hooks/useSession"
 import { RaidEditPage } from "./pages/RaidEditPage"
@@ -13,44 +10,32 @@ import { UserPage } from "./pages/UserPage"
 import { UsersPage } from "./pages/UsersPage"
 import { Routes } from "./Routes"
 
-const Content = styled.div`
-    margin-top: 1rem;
-`
+const RaidPageRoute = () => <RaidPage raidId={Number(useParams().raidId)} />
+const RaidEditPageRoute = () => <RaidEditPage raidId={Number(useParams().raidId)} />
+const UserPageRoute = () => <UserPage userId={Number(useParams().userId)} />
+const ProfilePageRoute = () => <UserPage userId={useSession().user.id} />
 
-const App: React.FC = () => {
-    const session = useSession()
+const App = () => (
+    <HashRouter>
+        <Container size="xl">
+            <Header />
+            <Box mt="md">
+                <RouterRoutes>
+                    <Route path={Routes.raid.list.template} element={<RaidsPage />} />
+                    <Route path={Routes.raid.new.template} element={<RaidNewPage />} />
+                    <Route path={Routes.raid.show.template} element={<RaidPageRoute />} />
+                    <Route path={Routes.raid.edit.template} element={<RaidEditPageRoute />} />
 
-    return (
-        <Router>
-            <Grid>
-                <Header />
-                <Content>
-                    <Switch>
-                        <Route path={Routes.raid.list.template()} component={RaidsPage} />
-                        <Route path={Routes.raid.new.template()} component={RaidNewPage} />
-                        <Route
-                            path={Routes.raid.show.template()}
-                            render={props => <RaidPage raidId={+props.match.params.raidId} />}
-                        />
-                        <Route
-                            path={Routes.raid.edit.template()}
-                            render={props => <RaidEditPage raidId={+props.match.params.raidId} />}
-                        />
+                    <Route path={Routes.user.list.template} element={<UsersPage />} />
+                    <Route path={Routes.user.show.template} element={<UserPageRoute />} />
 
-                        <Route path={Routes.user.list.template()} component={UsersPage} />
-                        <Route
-                            path={Routes.user.show.template()}
-                            render={props => <UserPage userId={+props.match.params.userId} />}
-                        />
+                    <Route path={Routes.profile.template} element={<ProfilePageRoute />} />
 
-                        <Route path={Routes.profile.template()} render={() => <UserPage userId={session.user.id} />} />
-
-                        <Redirect to={Routes.raid.list.create({})} />
-                    </Switch>
-                </Content>
-            </Grid>
-        </Router>
-    )
-}
+                    <Route path="*" element={<Navigate to={Routes.raid.list.create({})} replace />} />
+                </RouterRoutes>
+            </Box>
+        </Container>
+    </HashRouter>
+)
 
 export default App
