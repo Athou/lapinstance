@@ -28,8 +28,8 @@ CI publishes an image to the GitHub container registry for the default branch (`
 docker run -p 8760:8760 -v ./config:/app/config -v ./sessions:/app/sessions ghcr.io/athou/lapinstance
 ```
 
-Configuration goes in `config/application.yml` (same keys as `application-default.yml.example`, plus the
-datasource) or in environment variables (e.g. `JDA_DISCORD_TOKEN`, `SPRING_DATASOURCE_URL`).
+`/app/config` holds the configuration file and `/app/sessions` keeps users logged in across restarts, see
+[Configuration](#configuration) and [Sessions](#sessions).
 
 To build the image locally, build the jar first:
 
