@@ -1,23 +1,20 @@
-import { Button, Group, NativeSelect, Stack, Textarea } from "@mantine/core"
+import { Button, Group, NativeSelect, NumberInput, Stack, Textarea, TextInput } from "@mantine/core"
 import { DateTimePicker } from "@mantine/dates"
 import dayjs from "dayjs"
 import type { FormEvent } from "react"
 import { useState } from "react"
 import { useNavigate } from "react-router"
 import type { Raid, RaidTextChannel, SaveRaidRequest } from "../../api"
-import { RaidType } from "../../api"
 import { client } from "../../api/client"
-import type { Expansion } from "../../api/utils"
-import { expansionLabels, getExpansion, raidTypeExpansions, raidTypeLabels } from "../../api/utils"
 import { Routes } from "../../Routes"
 
 export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel[] }) => {
     const newRaidDate = dayjs().hour(20).minute(30).second(0).millisecond(0)
     const datePickerMaxDate = dayjs().add(2, "years").toDate()
 
-    const [expansion, setExpansion] = useState<Expansion>((props.raid && getExpansion(props.raid.raidType)) ?? "wotlk")
-    const [raidType, setRaidType] = useState(props.raid?.raidType ?? RaidType.VAULT_OF_ARCHAVON)
-    const [raidSize, setRaidSize] = useState(props.raid?.raidSize ?? 25)
+    const [name, setName] = useState(props.raid?.name ?? "")
+    // the size is optional: a new raid defaults to 25, an edited raid keeps its size (possibly none)
+    const [raidSize, setRaidSize] = useState<number | undefined>(props.raid ? props.raid.raidSize : 25)
     const [raidTextChannelId, setRaidTextChannelId] = useState(
         props.raid?.discordTextChannelId ?? props.raidTextChannels[0]?.id ?? ""
     )
@@ -32,7 +29,7 @@ export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel
 
         const req: SaveRaidRequest = {
             raidId: props.raid?.id,
-            raidType,
+            name,
             raidSize,
             raidTextChannelId,
             date,
@@ -51,26 +48,22 @@ export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel
     return (
         <form onSubmit={handleSubmit}>
             <Stack gap="sm" maw={500}>
-                <NativeSelect
-                    label="Extension"
-                    value={expansion}
-                    onChange={e => setExpansion(e.currentTarget.value as Expansion)}
-                    data={Object.entries(expansionLabels).map(([value, label]) => ({ value, label }))}
-                />
-
-                <Group gap="xs" align="flex-end">
-                    <NativeSelect
-                        label="Raid"
+                <Group gap="xs" align="flex-start">
+                    <TextInput
+                        label="Nom"
+                        required
                         style={{ flexGrow: 1 }}
-                        value={raidType}
-                        onChange={e => setRaidType(e.currentTarget.value as RaidType)}
-                        data={raidTypeExpansions[expansion].map(type => ({ value: type, label: raidTypeLabels[type] }))}
+                        value={name}
+                        onChange={e => setName(e.currentTarget.value)}
                     />
-                    <NativeSelect
-                        aria-label="Taille du raid"
-                        value={String(raidSize)}
-                        onChange={e => setRaidSize(Number(e.currentTarget.value))}
-                        data={["10", "25"]}
+                    <NumberInput
+                        label="Taille"
+                        w={100}
+                        min={1}
+                        allowDecimal={false}
+                        allowNegative={false}
+                        value={raidSize ?? ""}
+                        onChange={value => setRaidSize(typeof value === "number" ? value : undefined)}
                     />
                 </Group>
 

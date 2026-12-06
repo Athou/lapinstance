@@ -41,8 +41,8 @@ insert into USER_CHARACTERS (id, name, spec, main, user_id) values
 (20, 'Swail', 'WARLOCK', false, 17),
 (21, 'Ramsey', 'HUNTER', false, 18);
 
-insert into RAIDS (id, date, comment, raid_type, discord_text_channel_id) values
-(1, DATEADD(DAY, 1, CURRENT_DATE()), 'Tout le monde à l''heure dans l''instance', 'BLACKWING_LAIR', '0');
+insert into RAIDS (id, date, comment, name, discord_text_channel_id) values
+(1, DATEADD(DAY, 1, CURRENT_DATE()), 'Tout le monde à l''heure dans l''instance', 'Blackwing Lair', '0');
 
 insert into RAID_SUBSCRIPTIONS (raid_id, user_id, response, character_id, date) values
 (1, 4, 'PRESENT', 9, '2020-01-01'),
@@ -59,3 +59,7 @@ insert into RAID_SUBSCRIPTIONS (raid_id, user_id, response, character_id, date) 
 (1, 16, 'PRESENT', 19, '2020-01-12'),
 (1, 17, 'PRESENT', 20, '2020-01-13'),
 (1, 18, 'ABSENT', null, '2020-01-14');
+-- rows above have explicit ids, move the identity counters past them so that new rows don't collide
+alter table USERS alter column id restart with 1000;
+alter table USER_CHARACTERS alter column id restart with 1000;
+alter table RAIDS alter column id restart with 1000;

@@ -7,7 +7,6 @@ import { Link, useNavigate } from "react-router"
 import type { Raid, RaidSubscription, UserCharacter } from "../api"
 import { RaidSubscriptionResponse, UserRole } from "../api"
 import { client } from "../api/client"
-import { raidTypeLabels } from "../api/utils"
 import { ConfirmModal } from "../components/ConfirmModal"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
@@ -105,7 +104,7 @@ export const RaidPage = (props: { raidId: number }) => {
         <>
             <Group justify="space-between" align="flex-start">
                 <PageTitle>
-                    <div>{`${raidTypeLabels[raid.raidType]} ${raid.raidSize ?? ""}`}</div>
+                    <div>{`${raid.name} ${raid.raidSize ?? ""}`}</div>
                     <div>{dayjs(raid.date).format("dddd DD MMMM YYYY HH:mm")}</div>
                 </PageTitle>
                 <Group gap="xs">

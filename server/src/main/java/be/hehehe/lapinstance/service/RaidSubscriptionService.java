@@ -254,8 +254,7 @@ public class RaidSubscriptionService {
         for (User user : notifyUsers) {
             String message =
                     String.format(
-                            "Hey, tu ne t'es pas inscrit au raid %s du %s!",
-                            raid.getRaidType().getName(), raid.getFormattedDate());
+                            "Hey, tu ne t'es pas inscrit au raid %s du %s!", raid.getName(), raid.getFormattedDate());
             message +=
                     System.lineSeparator()
                             + String.format(

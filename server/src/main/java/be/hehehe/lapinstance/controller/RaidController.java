@@ -5,7 +5,6 @@ import be.hehehe.lapinstance.UserRole;
 import be.hehehe.lapinstance.model.Raid;
 import be.hehehe.lapinstance.model.RaidSubscription;
 import be.hehehe.lapinstance.model.RaidSubscriptionResponse;
-import be.hehehe.lapinstance.model.RaidType;
 import be.hehehe.lapinstance.model.User;
 import be.hehehe.lapinstance.repository.RaidRepository;
 import be.hehehe.lapinstance.repository.RaidSubscriptionRepository;
@@ -16,7 +15,10 @@ import be.hehehe.lapinstance.service.RaidSubscriptionService;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -54,7 +56,7 @@ public class RaidController {
 
     @PostMapping
     @PreAuthorize(UserRole.PreAuthorizeStrings.ADMIN)
-    public Raid saveRaid(@RequestBody SaveRaidRequest req) {
+    public Raid saveRaid(@Valid @RequestBody SaveRaidRequest req) {
         final Raid raid;
         if (req.getRaidId() == null) {
             raid = new Raid();
@@ -64,8 +66,8 @@ public class RaidController {
 
         raid.setComment(req.getComment());
         raid.setDate(req.getDate());
-        raid.setRaidType(req.getRaidType());
-        raid.setRaidSize(req.getRaidSize() == 0 ? null : req.getRaidSize());
+        raid.setName(req.getName().strip());
+        raid.setRaidSize(req.getRaidSize());
         raid.setDiscordTextChannelId(req.getRaidTextChannelId());
         return raidService.save(raid);
     }
@@ -128,11 +130,12 @@ public class RaidController {
         @JsonProperty(required = true)
         private Date date;
 
-        @NotNull
+        @NotBlank
         @JsonProperty(required = true)
-        private RaidType raidType;
+        private String name;
 
-        @JsonProperty private Integer raidSize;
+        /** max number of participants, optional */
+        @Positive @JsonProperty private Integer raidSize;
 
         @NotNull
         @JsonProperty(required = true)

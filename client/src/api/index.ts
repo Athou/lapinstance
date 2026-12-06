@@ -210,8 +210,8 @@ export interface Raid extends AbstractModel {
     discordMessageId?: string;
     discordTextChannelId: string;
     formattedDate?: string;
+    name: string;
     raidSize?: number;
-    raidType: RaidType;
 }
 
 export interface RaidParticipant extends AbstractModel {
@@ -235,10 +235,10 @@ export interface RaidTextChannel {
 export interface SaveRaidRequest {
     comment?: string;
     date: DateAsNumber;
+    name: string;
     raidId?: number;
     raidSize?: number;
     raidTextChannelId: string;
-    raidType: RaidType;
 }
 
 export interface SaveRaidSubscriptionRequest {
@@ -335,35 +335,6 @@ export enum RaidSubscriptionResponse {
     LATE = "LATE",
     BENCH = "BENCH",
     ABSENT = "ABSENT",
-}
-
-export enum RaidType {
-    ONYXIA = "ONYXIA",
-    MOLTEN_CORE = "MOLTEN_CORE",
-    ZUL_GURUB = "ZUL_GURUB",
-    BLACKWING_LAIR = "BLACKWING_LAIR",
-    AHN_QIRAJ_20 = "AHN_QIRAJ_20",
-    AHN_QIRAJ_40 = "AHN_QIRAJ_40",
-    NAXXRAMAS = "NAXXRAMAS",
-    KARAZHAN = "KARAZHAN",
-    GRUUL = "GRUUL",
-    MAGTHERIDON = "MAGTHERIDON",
-    SERPENTSHRINE_CAVERN = "SERPENTSHRINE_CAVERN",
-    TEMPEST_KEEP = "TEMPEST_KEEP",
-    HYJAL_SUMMIT = "HYJAL_SUMMIT",
-    BLACK_TEMPLE = "BLACK_TEMPLE",
-    ZUL_AMAN = "ZUL_AMAN",
-    SUNWELL_PLATEAU = "SUNWELL_PLATEAU",
-    VAULT_OF_ARCHAVON = "VAULT_OF_ARCHAVON",
-    NAXXRAMAS_80 = "NAXXRAMAS_80",
-    THE_OBSIDIAN_SANCTUM = "THE_OBSIDIAN_SANCTUM",
-    THE_EYE_OF_ETERNITY = "THE_EYE_OF_ETERNITY",
-    ULDUAR = "ULDUAR",
-    TRIAL_OF_THE_CRUSADER = "TRIAL_OF_THE_CRUSADER",
-    ONYXIA_80 = "ONYXIA_80",
-    ICECROWN_CITADEL = "ICECROWN_CITADEL",
-    PVP = "PVP",
-    OTHER = "OTHER",
 }
 
 export enum UserRole {

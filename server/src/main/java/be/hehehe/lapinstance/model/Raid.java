@@ -3,11 +3,10 @@ package be.hehehe.lapinstance.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import lombok.Getter;
@@ -32,10 +31,9 @@ public class Raid extends AbstractModel {
 
     private String comment;
 
-    @NotNull
+    @NotBlank
     @JsonProperty(required = true)
-    @Enumerated(EnumType.STRING)
-    private RaidType raidType;
+    private String name;
 
     /** max number of participants */
     @JsonProperty private Integer raidSize;

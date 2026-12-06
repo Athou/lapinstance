@@ -21,7 +21,7 @@
 			<column name="discord_text_channel_id" type="varchar(255)">
 				<constraints nullable="false" />
 			</column>
-			<column name="raid_type" type="varchar(255)">
+			<column name="name" type="varchar(255)">
 				<constraints nullable="false" />
 			</column>
 		</createTable>
