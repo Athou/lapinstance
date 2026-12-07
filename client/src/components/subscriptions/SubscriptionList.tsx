@@ -1,9 +1,9 @@
-import { Anchor, Badge, Box, SimpleGrid, Text, Title, Tooltip } from "@mantine/core"
+import { Anchor, Badge, Box, Group, SimpleGrid, Text, Title, Tooltip } from "@mantine/core"
 import dayjs from "dayjs"
 import _ from "lodash"
 import { useNavigate } from "react-router"
 import type { RaidSubscription } from "../../api"
-import { CharacterRole, characterRoleLabels, specToRoleMapping } from "../../api/utils"
+import { CharacterRole, characterRoleLabels, specColor, specToRoleMapping } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
 import { Routes } from "../../Routes"
 import { CharacterSpecIcons } from "../spec-icons/CharacterSpecIcons"
@@ -35,28 +35,38 @@ const RaidSubscriptionList = (props: { title: string; subscriptions: Subscriptio
 
     return (
         <Box mb="xl">
-            <Title order={5} mb="xs">{`${props.title} (${sortedSubscriptions.length})`}</Title>
-            {sortedSubscriptions.map(sub => (
-                <div key={sub.id}>
-                    {sub.character && <CharacterSpecIcons character={sub.character} />}
-                    {props.showIndexes && <RaidSubscriptionOrder index={sub.index} date={sub.date} />}
-                    <Anchor
-                        component="button"
-                        type="button"
-                        ml={4}
-                        underline="hover"
-                        c={session.user.id === sub.user.id ? "yellow" : "inherit"}
-                        onClick={() => navigate(Routes.user.show.create({ userId: String(sub.user.id) }))}
-                    >
-                        {sub.character?.name ?? sub.mainCharacterName ?? sub.user.name}
-                    </Anchor>
-                    {sub.character && !sub.character.main && sub.mainCharacterName && (
-                        <Text span c="dimmed" ml={4} fz="80%">
-                            {sub.mainCharacterName}
-                        </Text>
-                    )}
-                </div>
-            ))}
+            <Group gap="xs" mb="xs" pb={4} style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>
+                <Title order={5}>{props.title}</Title>
+                <Badge variant="light" size="sm" radius="sm">
+                    {sortedSubscriptions.length}
+                </Badge>
+            </Group>
+            {sortedSubscriptions.map(sub => {
+                const isMe = session.user.id === sub.user.id
+                return (
+                    <div key={sub.id} style={{ padding: "2px 0" }}>
+                        {sub.character && <CharacterSpecIcons character={sub.character} />}
+                        {props.showIndexes && <RaidSubscriptionOrder index={sub.index} date={sub.date} />}
+                        <Anchor
+                            component="button"
+                            type="button"
+                            ml={4}
+                            underline="hover"
+                            fw={isMe ? 700 : 500}
+                            td={isMe ? "underline" : undefined}
+                            style={{ color: sub.character ? specColor(sub.character.spec) : undefined }}
+                            onClick={() => navigate(Routes.user.show.create({ userId: String(sub.user.id) }))}
+                        >
+                            {sub.character?.name ?? sub.mainCharacterName ?? sub.user.name}
+                        </Anchor>
+                        {sub.character && !sub.character.main && sub.mainCharacterName && (
+                            <Text span c="dimmed" ml={4} fz="80%">
+                                {sub.mainCharacterName}
+                            </Text>
+                        )}
+                    </div>
+                )
+            })}
         </Box>
     )
 }
@@ -75,9 +85,12 @@ export const SubscriptionList = (props: { subscriptions: SubscriptionModel[]; sh
 
     return (
         <>
-            <Title order={4} mb="sm">
-                Inscrits ({presents.length})
-            </Title>
+            <Group gap="xs" mb="md">
+                <Title order={4}>Inscrits</Title>
+                <Badge size="lg" radius="sm">
+                    {presents.length}
+                </Badge>
+            </Group>
             <SimpleGrid cols={{ base: 2, md: 4 }}>
                 {roleList(CharacterRole.TANK)}
                 {roleList(CharacterRole.MELEE)}

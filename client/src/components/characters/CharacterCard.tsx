@@ -1,7 +1,7 @@
 import { ActionIcon, Card, Group, Text, Title, Tooltip } from "@mantine/core"
 import { IconCircleCheck, IconEdit, IconStar, IconTrash } from "@tabler/icons-react"
 import type { UserCharacter } from "../../api"
-import { characterSpecLabels } from "../../api/utils"
+import { characterSpecLabels, specColor } from "../../api/utils"
 import { SpecIcon } from "../spec-icons/SpecIcon"
 
 export const CharacterCard = (props: {
@@ -13,10 +13,14 @@ export const CharacterCard = (props: {
     onSetMain: () => void
     onDelete: () => void
 }) => (
-    <Card withBorder shadow="sm">
+    <Card shadow="sm" style={{ borderTop: `3px solid ${specColor(props.character.spec)}` }}>
         <Group gap="xs" wrap="nowrap">
-            {props.character.main && <IconCircleCheck size={18} />}
-            <Title order={5} style={{ flexGrow: 1 }}>
+            {props.character.main && (
+                <Tooltip label="Main">
+                    <IconCircleCheck size={18} color="var(--mantine-color-gold-5)" />
+                </Tooltip>
+            )}
+            <Title order={4} style={{ flexGrow: 1, color: specColor(props.character.spec) }}>
                 {props.character.name}
             </Title>
             {props.editable && !props.character.main && (
@@ -58,13 +62,13 @@ export const CharacterCard = (props: {
                 </Tooltip>
             )}
         </Group>
-        <Group gap="xs">
-            <SpecIcon spec={props.character.spec} />
+        <Group gap="xs" mt="xs">
+            <SpecIcon spec={props.character.spec} size={24} />
             <Text>{characterSpecLabels[props.character.spec]}</Text>
         </Group>
         {props.character.offSpec && (
-            <Group gap="xs">
-                <SpecIcon spec={props.character.offSpec} />
+            <Group gap="xs" mt={4}>
+                <SpecIcon spec={props.character.offSpec} size={24} />
                 <Text c="dimmed">Off-spec : {characterSpecLabels[props.character.offSpec]}</Text>
             </Group>
         )}

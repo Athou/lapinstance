@@ -20,9 +20,9 @@ const ProfilePageRoute = () => <UserPage userId={useSession().user.id} />
 
 const App = () => (
     <HashRouter>
-        <Container size="xl">
-            <Header />
-            <Box mt="md">
+        <Header />
+        <Container size="xl" pb="xl">
+            <Box mt="lg">
                 <RouterRoutes>
                     <Route path={Routes.raid.list.template} element={<RaidsPage />} />
                     <Route path={Routes.raid.new.template} element={<RaidNewPage />} />

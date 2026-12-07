@@ -1,18 +1,19 @@
-import { Table, Text } from "@mantine/core"
+import { Card, Table, Text } from "@mantine/core"
 import { IconCheck, IconX } from "@tabler/icons-react"
 import _ from "lodash"
 import { Fragment } from "react"
 import { useNavigate } from "react-router"
 import type { UserCharacter } from "../api"
 import { useAllUserCharacters } from "../api/queries"
+import { specColor } from "../api/utils"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { CharacterSpecIcons } from "../components/spec-icons/CharacterSpecIcons"
 import { Routes } from "../Routes"
 
-const CharacterName = (props: { name: string }) => (
-    <Text span ml={4} mr="xs">
-        {props.name}
+const CharacterName = (props: { character: UserCharacter }) => (
+    <Text span ml={4} mr="xs" fw={500} style={{ color: specColor(props.character.spec) }}>
+        {props.character.name}
     </Text>
 )
 
@@ -40,13 +41,13 @@ export const UsersPage = () => {
             >
                 <Table.Td>
                     <CharacterSpecIcons character={char} />
-                    <CharacterName name={char.name} />
+                    <CharacterName character={char} />
                 </Table.Td>
                 <Table.Td>
                     {rerolls.map(r => (
                         <Fragment key={r.id}>
                             <CharacterSpecIcons character={r} />
-                            <CharacterName name={r.name} />
+                            <CharacterName character={r} />
                         </Fragment>
                     ))}
                 </Table.Td>
@@ -65,16 +66,18 @@ export const UsersPage = () => {
     return (
         <>
             <PageTitle>Joueurs</PageTitle>
-            <Table highlightOnHover>
-                <Table.Thead>
-                    <Table.Tr>
-                        <Table.Th>Joueur</Table.Th>
-                        <Table.Th>Rerolls</Table.Th>
-                        <Table.Th>Actif</Table.Th>
-                    </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>{userCharacters.filter(c => c.main).map(c => row(c))}</Table.Tbody>
-            </Table>
+            <Card p={0}>
+                <Table highlightOnHover striped verticalSpacing="sm" horizontalSpacing="md">
+                    <Table.Thead>
+                        <Table.Tr>
+                            <Table.Th>Joueur</Table.Th>
+                            <Table.Th>Rerolls</Table.Th>
+                            <Table.Th>Actif</Table.Th>
+                        </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>{userCharacters.filter(c => c.main).map(c => row(c))}</Table.Tbody>
+                </Table>
+            </Card>
         </>
     )
 }

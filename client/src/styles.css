@@ -1,0 +1,63 @@
+body {
+    background: var(--mantine-color-dark-8);
+    min-height: 100vh;
+}
+
+.lap-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    background: rgba(18, 20, 29, 0.75);
+    border-bottom: 1px solid rgba(233, 166, 48, 0.35);
+}
+
+.lap-gold-text {
+    background: linear-gradient(180deg, #ffe3a3 0%, #e9a630 55%, #b27612 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.04em;
+}
+
+.lap-page-title::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-top: 6px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--mantine-color-gold-5), transparent);
+}
+
+.lap-card-hover {
+    cursor: pointer;
+    transition:
+        transform 150ms ease,
+        box-shadow 150ms ease,
+        border-color 150ms ease;
+}
+
+.lap-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(233, 166, 48, 0.6);
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(233, 166, 48, 0.15);
+}
+
+.lap-icon-frame {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 6px;
+    border: 1px solid rgba(233, 166, 48, 0.45);
+    background: rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lap-card-hover,
+    .lap-card-hover:hover {
+        transition: none;
+        transform: none;
+    }
+}

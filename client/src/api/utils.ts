@@ -89,3 +89,18 @@ export const specToClassMapping = {
 /** the specs that can be used as off-spec for a character whose main spec is the given one */
 export const offSpecCandidates = (spec: CharacterSpec) =>
     CharacterSpecs.filter(s => s !== spec && specToClassMapping[s] === specToClassMapping[spec])
+
+/** standard WoW class colors, shaman lightened a bit to stay readable on the dark background */
+export const classColors = {
+    [CharacterClass.WARRIOR]: "#C69B6D",
+    [CharacterClass.PALADIN]: "#F48CBA",
+    [CharacterClass.HUNTER]: "#AAD372",
+    [CharacterClass.ROGUE]: "#FFF468",
+    [CharacterClass.PRIEST]: "#FFFFFF",
+    [CharacterClass.SHAMAN]: "#2E8FFF",
+    [CharacterClass.MAGE]: "#3FC7EB",
+    [CharacterClass.WARLOCK]: "#8788EE",
+    [CharacterClass.DRUID]: "#FF7C0A",
+}
+
+export const specColor = (spec: CharacterSpec) => classColors[specToClassMapping[spec]]
