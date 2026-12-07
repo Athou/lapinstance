@@ -1,5 +1,5 @@
 import { ActionIcon, Button, Divider, Group, Title, Tooltip } from "@mantine/core"
-import { IconFlame, IconRefresh, IconUser, IconUsers } from "@tabler/icons-react"
+import { IconFlame, IconLogout, IconRefresh, IconUser, IconUsers } from "@tabler/icons-react"
 import type { ReactNode } from "react"
 import { useMatch, useNavigate } from "react-router"
 import { UserRole } from "../api"
@@ -68,6 +68,19 @@ export const Header = () => {
                     label={session.user.name}
                     onClick={() => navigate(Routes.profile.create({}))}
                 />
+                <Tooltip label="Déconnexion">
+                    <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        size="lg"
+                        aria-label="Déconnexion"
+                        onClick={() => {
+                            window.location.href = "/logout"
+                        }}
+                    >
+                        <IconLogout size={18} />
+                    </ActionIcon>
+                </Tooltip>
             </Group>
         </Group>
     )
