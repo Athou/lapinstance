@@ -1,5 +1,6 @@
-import { Button, Group, NativeSelect, NumberInput, Stack, Textarea, TextInput } from "@mantine/core"
+import { Button, Group, NumberInput, Select, Stack, Textarea, TextInput } from "@mantine/core"
 import { DateTimePicker } from "@mantine/dates"
+import { IconHash } from "@tabler/icons-react"
 import dayjs from "dayjs"
 import type { FormEvent } from "react"
 import { useState } from "react"
@@ -63,10 +64,18 @@ export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel
                     />
                 </Group>
 
-                <NativeSelect
+                <Select
                     label="Channel"
-                    value={raidTextChannelId}
-                    onChange={e => setRaidTextChannelId(e.currentTarget.value)}
+                    value={raidTextChannelId || null}
+                    onChange={value => value && setRaidTextChannelId(value)}
+                    allowDeselect={false}
+                    leftSection={<IconHash size={16} />}
+                    renderOption={({ option }) => (
+                        <Group gap={6} wrap="nowrap">
+                            <IconHash size={14} color="var(--mantine-color-dimmed)" />
+                            {option.label}
+                        </Group>
+                    )}
                     data={props.raidTextChannels.map(chan => ({ value: chan.id, label: chan.name }))}
                 />
 

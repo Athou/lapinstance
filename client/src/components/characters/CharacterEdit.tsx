@@ -1,9 +1,10 @@
-import { Button, Card, Group, NativeSelect, Stack, TextInput } from "@mantine/core"
+import { Button, Card, Group, Stack, TextInput } from "@mantine/core"
 import type { FormEvent } from "react"
 import { useState } from "react"
 import type { CharacterSpec, UserCharacter } from "../../api"
-import { CharacterSpecs, characterSpecLabels, offSpecCandidates } from "../../api/utils"
+import { CharacterSpecs, offSpecCandidates } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
+import { SpecSelect } from "../spec-icons/SpecSelect"
 
 export const CharacterEdit = (props: {
     character: UserCharacter
@@ -38,29 +39,25 @@ export const CharacterEdit = (props: {
     }
 
     return (
-        <Card withBorder shadow="sm">
+        <Card shadow="sm">
             <form onSubmit={handleSubmit}>
                 <Stack gap="sm">
                     <TextInput label="Nom" required value={name} onChange={e => setName(e.currentTarget.value)} />
 
-                    <NativeSelect
+                    <SpecSelect
                         label="Spec"
+                        specs={CharacterSpecs}
                         value={spec}
-                        onChange={e => handleSpecChange(e.currentTarget.value as CharacterSpec)}
-                        data={CharacterSpecs.map(s => ({ value: s, label: characterSpecLabels[s] }))}
+                        onChange={s => s && handleSpecChange(s)}
                     />
 
                     {offSpecs.length > 0 && (
-                        <NativeSelect
+                        <SpecSelect
                             label="Off-spec"
-                            value={offSpec ?? ""}
-                            onChange={e =>
-                                setOffSpec((e.currentTarget.value || undefined) as CharacterSpec | undefined)
-                            }
-                            data={[
-                                { value: "", label: "Aucune" },
-                                ...offSpecs.map(s => ({ value: s, label: characterSpecLabels[s] })),
-                            ]}
+                            specs={offSpecs}
+                            value={offSpec}
+                            onChange={setOffSpec}
+                            emptyLabel="Aucune"
                         />
                     )}
 

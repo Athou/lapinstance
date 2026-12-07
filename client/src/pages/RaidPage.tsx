@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Box, Card, Group, Switch, Text, Title, Tooltip } from "@mantine/core"
+import { ActionIcon, Anchor, Box, Card, Group, Switch, Text, Tooltip } from "@mantine/core"
 import { IconEdit, IconTrash } from "@tabler/icons-react"
 import { useQueryClient } from "@tanstack/react-query"
 import dayjs from "dayjs"
@@ -157,9 +157,6 @@ export const RaidPage = (props: { raidId: number }) => {
             </Card>
 
             <Card mb="md" p="lg">
-                <Title order={4} mb="md">
-                    Ma réponse
-                </Title>
                 {impersonatedUserCharacters.length === 0 ? (
                     <Text>
                         Pour participer à ce raid, crée un personnage sur ta{" "}
