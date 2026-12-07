@@ -25,11 +25,14 @@ mvnw clean install
 CI publishes an image to the GitHub container registry for the default branch (`latest`) and for tags:
 
 ```bash
-docker run -p 8760:8760 -v ./config:/app/config -v ./sessions:/app/sessions ghcr.io/athou/lapinstance
+docker run -p 8760:8760 -v ./config:/app/config -v ./data:/app/data -v ./sessions:/app/sessions ghcr.io/athou/lapinstance
 ```
 
-`/app/config` holds the configuration file and `/app/sessions` keeps users logged in across restarts, see
-[Configuration](#configuration) and [Sessions](#sessions).
+| Path            | Contents                                         |
+|-----------------|--------------------------------------------------|
+| `/app/config`   | The configuration file, see [Configuration](#configuration) |
+| `/app/data`     | The H2 database, see [Database](#database)       |
+| `/app/sessions` | Login sessions, see [Sessions](#sessions)        |
 
 To build the image locally, build the jar first:
 
@@ -37,6 +40,21 @@ To build the image locally, build the jar first:
 mvnw verify
 docker build -t lapinstance .
 ```
+
+### Configuration
+
+Copy `server/src/main/resources/application-default.yml.example` to `config/application.yml` and fill in the Discord
+fields. Spring Boot reads `config/application.yml` from the working directory (`/app`) on startup.
+
+### Database
+
+Raids, users and subscriptions are stored in an H2 database at `/app/data/lapinstance.mv.db`. Mount `/app/data` or
+all data is lost when the container is recreated. Stop the container before copying the file for a backup.
+
+### Sessions
+
+Login sessions are written to `/app/sessions` so users stay logged in across restarts (for up to 30 days). Without
+the mount, everyone has to log in again after a restart.
 
 ## Develop on your machine
 

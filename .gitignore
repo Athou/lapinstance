@@ -30,3 +30,4 @@ target-ide/
 build/
 
 /sessions
+/data
