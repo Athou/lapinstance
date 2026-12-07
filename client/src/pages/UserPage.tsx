@@ -45,7 +45,7 @@ export const UserPage = (props: { userId: number }) => {
                     id: NEW_CHARACTER_ID,
                     name: "",
                     spec: CharacterSpec.DRUID_BALANCE,
-                    main: true,
+                    main: chars.length === 0,
                     editMode: true,
                     user,
                 },
@@ -62,19 +62,20 @@ export const UserPage = (props: { userId: number }) => {
                 main: char.main,
             })
             .then(resp => {
-                setCharacters(chars => {
-                    if (char.id === NEW_CHARACTER_ID) {
-                        return chars.map(existing =>
-                            existing.id !== NEW_CHARACTER_ID ? existing : { ...resp.data, editMode: false }
-                        )
-                    }
-                    return chars.map(existing =>
-                        existing.id !== resp.data.id ? existing : { ...resp.data, editMode: false }
-                    )
-                })
+                const savedId = char.id === NEW_CHARACTER_ID ? NEW_CHARACTER_ID : resp.data.id
+                setCharacters(chars =>
+                    chars.map(existing => {
+                        if (existing.id === savedId) return { ...resp.data, editMode: false }
+                        // only one main character per user, the server demoted the previous one
+                        if (resp.data.main && existing.main) return { ...existing, main: false }
+                        return existing
+                    })
+                )
                 notifySuccess("Personnage enregistré")
             })
     }
+
+    const setMainCharacter = (char: UserCharacter) => saveCharacter({ ...char, main: true })
 
     const editCharacter = (id: number) => {
         setCharacters(chars => chars.map(existing => (existing.id === id ? { ...existing, editMode: true } : existing)))
@@ -145,6 +146,7 @@ export const UserPage = (props: { userId: number }) => {
                                     character={char}
                                     editable={showEditButton}
                                     onEdit={() => editCharacter(char.id)}
+                                    onSetMain={() => setMainCharacter(char)}
                                 />
                             )}
                         </Box>

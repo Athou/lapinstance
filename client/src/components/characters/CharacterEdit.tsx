@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Group, NativeSelect, Stack, TextInput } from "@mantine/core"
+import { Button, Card, Group, NativeSelect, Stack, TextInput } from "@mantine/core"
 import type { FormEvent } from "react"
 import { useState } from "react"
 import type { CharacterSpec, UserCharacter } from "../../api"
@@ -12,7 +12,6 @@ export const CharacterEdit = (props: {
 }) => {
     const [name, setName] = useState(props.character.name)
     const [spec, setSpec] = useState(props.character.spec)
-    const [main, setMain] = useState(props.character.main)
 
     const session = useSession()
 
@@ -22,7 +21,7 @@ export const CharacterEdit = (props: {
             id: props.character.id,
             name,
             spec,
-            main,
+            main: props.character.main,
             user: session.user,
         })
     }
@@ -39,8 +38,6 @@ export const CharacterEdit = (props: {
                         onChange={e => setSpec(e.currentTarget.value as CharacterSpec)}
                         data={CharacterSpecs.map(s => ({ value: s, label: characterSpecLabels[s] }))}
                     />
-
-                    <Checkbox label="Main" checked={main} onChange={() => setMain(!main)} />
 
                     <Group gap="xs">
                         <Button type="submit">Sauver</Button>

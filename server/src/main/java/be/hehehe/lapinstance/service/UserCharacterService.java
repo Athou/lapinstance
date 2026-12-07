@@ -5,9 +5,8 @@ import be.hehehe.lapinstance.repository.UserCharacterRepository;
 
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -17,21 +16,19 @@ public class UserCharacterService {
 
     private final UserCharacterRepository userCharacterRepository;
 
+    @Transactional
     public UserCharacter saveUserCharacter(UserCharacter character) {
-        List<UserCharacter> userCharacters = userCharacterRepository.findByUserId(character.getUser().getId());
-
-        // allow only one main character
+        // allow only one main character: demote the previous main
         if (character.isMain()) {
-            if (userCharacters.stream().anyMatch(c -> c.isMain() && c.getId() != character.getId())) {
-                throw new TooManyMainCharactersException();
-            }
+            List<UserCharacter> userCharacters = userCharacterRepository.findByUserId(character.getUser().getId());
+            userCharacters.stream()
+                    .filter(c -> c.isMain() && c.getId() != character.getId())
+                    .forEach(c -> {
+                        c.setMain(false);
+                        userCharacterRepository.save(c);
+                    });
         }
 
         return userCharacterRepository.save(character);
-    }
-
-    @ResponseStatus(value = HttpStatus.BAD_REQUEST, reason = "You can have only one main character")
-    public static class TooManyMainCharactersException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
     }
 }

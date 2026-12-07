@@ -1,16 +1,28 @@
-import { ActionIcon, Card, Group, Text, Title } from "@mantine/core"
-import { IconCircleCheck, IconEdit } from "@tabler/icons-react"
+import { ActionIcon, Card, Group, Text, Title, Tooltip } from "@mantine/core"
+import { IconCircleCheck, IconEdit, IconStar } from "@tabler/icons-react"
 import type { UserCharacter } from "../../api"
 import { characterSpecLabels } from "../../api/utils"
 import { SpecIcon } from "../spec-icons/SpecIcon"
 
-export const CharacterCard = (props: { character: UserCharacter; editable: boolean; onEdit: () => void }) => (
+export const CharacterCard = (props: {
+    character: UserCharacter
+    editable: boolean
+    onEdit: () => void
+    onSetMain: () => void
+}) => (
     <Card withBorder shadow="sm">
         <Group gap="xs" wrap="nowrap">
             {props.character.main && <IconCircleCheck size={18} />}
             <Title order={5} style={{ flexGrow: 1 }}>
                 {props.character.name}
             </Title>
+            {props.editable && !props.character.main && (
+                <Tooltip label="Définir comme main">
+                    <ActionIcon variant="default" size="lg" aria-label="Définir comme main" onClick={props.onSetMain}>
+                        <IconStar size={18} />
+                    </ActionIcon>
+                </Tooltip>
+            )}
             {props.editable && (
                 <ActionIcon variant="default" size="lg" aria-label="Modifier" onClick={props.onEdit}>
                     <IconEdit size={18} />
