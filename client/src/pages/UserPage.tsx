@@ -59,6 +59,7 @@ export const UserPage = (props: { userId: number }) => {
                 characterId: char.id === NEW_CHARACTER_ID ? undefined : char.id,
                 name: char.name,
                 spec: char.spec,
+                offSpec: char.offSpec,
                 main: char.main,
             })
             .then(resp => {

@@ -108,4 +108,10 @@
 		</addColumn>
 	</changeSet>
 
+	<changeSet author="Athou" id="add-off-spec">
+		<addColumn tableName="USER_CHARACTERS">
+			<column name="off_spec" type="varchar(255)" />
+		</addColumn>
+	</changeSet>
+
 </databaseChangeLog>

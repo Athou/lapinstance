@@ -33,5 +33,11 @@ export const CharacterCard = (props: {
             <SpecIcon spec={props.character.spec} />
             <Text>{characterSpecLabels[props.character.spec]}</Text>
         </Group>
+        {props.character.offSpec && (
+            <Group gap="xs">
+                <SpecIcon spec={props.character.offSpec} />
+                <Text c="dimmed">Off-spec : {characterSpecLabels[props.character.offSpec]}</Text>
+            </Group>
+        )}
     </Card>
 )

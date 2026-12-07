@@ -151,11 +151,17 @@ public class DiscordEmbedService {
 
     private String buildParticipantList(List<SubscriptionModel> subscriptions, boolean showIcons) {
         return subscriptions.stream()
-                .map(s ->
-                        !showIcons
-                                ? s.getName()
-                                : discordEmoteService.getEmote(s.getSpec()).forMessage() + " " + s.getName())
+                .map(s -> !showIcons ? s.getName() : buildParticipantWithIcons(s))
                 .collect(Collectors.joining(System.lineSeparator()));
+    }
+
+    /** main spec icon, then the off-spec icon if the character has one, then the name (same layout as the web page) */
+    private String buildParticipantWithIcons(SubscriptionModel s) {
+        String icons = discordEmoteService.getEmote(s.getSpec()).forMessage();
+        if (s.getOffSpec() != null) {
+            icons += discordEmoteService.getEmote(s.getOffSpec()).forMessage();
+        }
+        return icons + " " + s.getName();
     }
 
     private Field buildBlankLineField() {
@@ -172,5 +178,6 @@ public class DiscordEmbedService {
         private String name;
         private RaidSubscriptionResponse response;
         private CharacterSpec spec;
+        private CharacterSpec offSpec;
     }
 }

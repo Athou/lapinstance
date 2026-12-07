@@ -81,6 +81,7 @@ public class UserController {
 
         character.setName(req.getName());
         character.setSpec(req.getSpec());
+        character.setOffSpec(req.getOffSpec());
         character.setMain(req.isMain());
         character.setUser(userRepository.findById(userId).orElseThrow(ResourceNotFoundException::new));
 
@@ -109,6 +110,8 @@ public class UserController {
         @NotNull
         @JsonProperty(required = true)
         private CharacterSpec spec;
+
+        private CharacterSpec offSpec;
 
         @NotNull
         @JsonProperty(required = true)

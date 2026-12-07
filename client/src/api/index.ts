@@ -251,6 +251,7 @@ export interface SaveUserCharacterRequest {
     characterId?: number;
     main: boolean;
     name: string;
+    offSpec?: CharacterSpec;
     spec: CharacterSpec;
 }
 
@@ -272,6 +273,7 @@ export interface User extends AbstractModel {
 export interface UserCharacter extends AbstractModel {
     main: boolean;
     name: string;
+    offSpec?: CharacterSpec;
     spec: CharacterSpec;
     user: User;
 }

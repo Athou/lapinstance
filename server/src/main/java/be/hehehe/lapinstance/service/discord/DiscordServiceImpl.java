@@ -263,7 +263,10 @@ public class DiscordServiceImpl implements DiscordService {
                         }
                     }
                     return new SubscriptionModel(
-                            name, sub.getResponse(), sub.getCharacter() == null ? null : sub.getCharacter().getSpec());
+                            name,
+                            sub.getResponse(),
+                            sub.getCharacter() == null ? null : sub.getCharacter().getSpec(),
+                            sub.getCharacter() == null ? null : sub.getCharacter().getOffSpec());
                 })
                 .collect(Collectors.toList());
     }

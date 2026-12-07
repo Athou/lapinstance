@@ -29,6 +29,9 @@ public class UserCharacter extends AbstractModel {
     @Enumerated(EnumType.STRING)
     private CharacterSpec spec;
 
+    @Enumerated(EnumType.STRING)
+    private CharacterSpec offSpec;
+
     @NotNull
     @JsonProperty(required = true)
     private boolean main;

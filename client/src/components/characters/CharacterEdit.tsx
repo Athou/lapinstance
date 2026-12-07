@@ -2,7 +2,7 @@ import { Button, Card, Group, NativeSelect, Stack, TextInput } from "@mantine/co
 import type { FormEvent } from "react"
 import { useState } from "react"
 import type { CharacterSpec, UserCharacter } from "../../api"
-import { CharacterSpecs, characterSpecLabels } from "../../api/utils"
+import { CharacterSpecs, characterSpecLabels, offSpecCandidates } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
 
 export const CharacterEdit = (props: {
@@ -12,8 +12,17 @@ export const CharacterEdit = (props: {
 }) => {
     const [name, setName] = useState(props.character.name)
     const [spec, setSpec] = useState(props.character.spec)
+    const [offSpec, setOffSpec] = useState(props.character.offSpec)
 
     const session = useSession()
+
+    const offSpecs = offSpecCandidates(spec)
+
+    const handleSpecChange = (newSpec: CharacterSpec) => {
+        setSpec(newSpec)
+        // the off-spec must stay another spec of the same class
+        if (offSpec && !offSpecCandidates(newSpec).includes(offSpec)) setOffSpec(undefined)
+    }
 
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -21,6 +30,7 @@ export const CharacterEdit = (props: {
             id: props.character.id,
             name,
             spec,
+            offSpec,
             main: props.character.main,
             user: session.user,
         })
@@ -35,9 +45,23 @@ export const CharacterEdit = (props: {
                     <NativeSelect
                         label="Spec"
                         value={spec}
-                        onChange={e => setSpec(e.currentTarget.value as CharacterSpec)}
+                        onChange={e => handleSpecChange(e.currentTarget.value as CharacterSpec)}
                         data={CharacterSpecs.map(s => ({ value: s, label: characterSpecLabels[s] }))}
                     />
+
+                    {offSpecs.length > 0 && (
+                        <NativeSelect
+                            label="Off-spec"
+                            value={offSpec ?? ""}
+                            onChange={e =>
+                                setOffSpec((e.currentTarget.value || undefined) as CharacterSpec | undefined)
+                            }
+                            data={[
+                                { value: "", label: "Aucune" },
+                                ...offSpecs.map(s => ({ value: s, label: characterSpecLabels[s] })),
+                            ]}
+                        />
+                    )}
 
                     <Group gap="xs">
                         <Button type="submit">Sauver</Button>

@@ -1,4 +1,4 @@
-import { CharacterSpec, RaidSubscriptionResponse } from "."
+import { CharacterClass, CharacterSpec, RaidSubscriptionResponse } from "."
 
 export const characterSpecLabels = {
     [CharacterSpec.DRUID_RESTO]: "Druide - Restauration",
@@ -64,3 +64,28 @@ export const specToRoleMapping = {
     [CharacterSpec.SHAMAN_ELEM]: CharacterRole.RANGED,
     [CharacterSpec.SHAMAN_RESTO]: CharacterRole.HEAL,
 }
+
+export const specToClassMapping = {
+    [CharacterSpec.DRUID_RESTO]: CharacterClass.DRUID,
+    [CharacterSpec.DRUID_BALANCE]: CharacterClass.DRUID,
+    [CharacterSpec.DRUID_TANK]: CharacterClass.DRUID,
+    [CharacterSpec.DRUID_CAT]: CharacterClass.DRUID,
+    [CharacterSpec.WARRIOR_TANK]: CharacterClass.WARRIOR,
+    [CharacterSpec.WARRIOR_DPS]: CharacterClass.WARRIOR,
+    [CharacterSpec.PALADIN_PROT]: CharacterClass.PALADIN,
+    [CharacterSpec.PALADIN_HEAL]: CharacterClass.PALADIN,
+    [CharacterSpec.PALADIN_RET]: CharacterClass.PALADIN,
+    [CharacterSpec.MAGE]: CharacterClass.MAGE,
+    [CharacterSpec.ROGUE]: CharacterClass.ROGUE,
+    [CharacterSpec.WARLOCK]: CharacterClass.WARLOCK,
+    [CharacterSpec.HUNTER]: CharacterClass.HUNTER,
+    [CharacterSpec.PRIEST_HEAL]: CharacterClass.PRIEST,
+    [CharacterSpec.PRIEST_SHADOW]: CharacterClass.PRIEST,
+    [CharacterSpec.SHAMAN_ENH]: CharacterClass.SHAMAN,
+    [CharacterSpec.SHAMAN_ELEM]: CharacterClass.SHAMAN,
+    [CharacterSpec.SHAMAN_RESTO]: CharacterClass.SHAMAN,
+}
+
+/** the specs that can be used as off-spec for a character whose main spec is the given one */
+export const offSpecCandidates = (spec: CharacterSpec) =>
+    CharacterSpecs.filter(s => s !== spec && specToClassMapping[s] === specToClassMapping[spec])
