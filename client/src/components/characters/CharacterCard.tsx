@@ -8,6 +8,7 @@ export const CharacterCard = (props: {
     character: UserCharacter
     editable: boolean
     deletable: boolean
+    loading: boolean
     onEdit: () => void
     onSetMain: () => void
     onDelete: () => void
@@ -20,19 +21,38 @@ export const CharacterCard = (props: {
             </Title>
             {props.editable && !props.character.main && (
                 <Tooltip label="Définir comme main">
-                    <ActionIcon variant="default" size="lg" aria-label="Définir comme main" onClick={props.onSetMain}>
+                    <ActionIcon
+                        variant="default"
+                        size="lg"
+                        aria-label="Définir comme main"
+                        disabled={props.loading}
+                        onClick={props.onSetMain}
+                    >
                         <IconStar size={18} />
                     </ActionIcon>
                 </Tooltip>
             )}
             {props.editable && (
-                <ActionIcon variant="default" size="lg" aria-label="Modifier" onClick={props.onEdit}>
+                <ActionIcon
+                    variant="default"
+                    size="lg"
+                    aria-label="Modifier"
+                    disabled={props.loading}
+                    onClick={props.onEdit}
+                >
                     <IconEdit size={18} />
                 </ActionIcon>
             )}
             {props.deletable && (
                 <Tooltip label="Supprimer">
-                    <ActionIcon variant="default" color="red" size="lg" aria-label="Supprimer" onClick={props.onDelete}>
+                    <ActionIcon
+                        variant="default"
+                        color="red"
+                        size="lg"
+                        aria-label="Supprimer"
+                        disabled={props.loading}
+                        onClick={props.onDelete}
+                    >
                         <IconTrash size={18} />
                     </ActionIcon>
                 </Tooltip>

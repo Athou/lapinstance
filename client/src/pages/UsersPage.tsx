@@ -1,10 +1,10 @@
 import { Table, Text } from "@mantine/core"
 import { IconCheck, IconX } from "@tabler/icons-react"
 import _ from "lodash"
-import { Fragment, useEffect, useState } from "react"
+import { Fragment } from "react"
 import { useNavigate } from "react-router"
 import type { UserCharacter } from "../api"
-import { client } from "../api/client"
+import { useAllUserCharacters } from "../api/queries"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { CharacterSpecIcons } from "../components/spec-icons/CharacterSpecIcons"
@@ -17,28 +17,15 @@ const CharacterName = (props: { name: string }) => (
 )
 
 export const UsersPage = () => {
-    const [userCharacters, setUserCharacters] = useState<UserCharacter[]>([])
-    const [loading, setLoading] = useState(false)
-
     const navigate = useNavigate()
+    const allUserCharacters = useAllUserCharacters()
 
-    useEffect(() => {
-        setLoading(true)
-
-        client.userCharacters
-            .findAllUserCharacters()
-            .then(resp =>
-                setUserCharacters(
-                    _.sortBy(
-                        resp.data,
-                        c => c.user.disabled,
-                        c => c.spec,
-                        c => c.name
-                    )
-                )
-            )
-            .finally(() => setLoading(false))
-    }, [])
+    const userCharacters = _.sortBy(
+        allUserCharacters.data ?? [],
+        c => c.user.disabled,
+        c => c.spec,
+        c => c.name
+    )
 
     const row = (char: UserCharacter) => {
         const rerolls = userCharacters
@@ -74,7 +61,7 @@ export const UsersPage = () => {
         )
     }
 
-    if (loading) return <Loader />
+    if (allUserCharacters.isPending) return <Loader />
     return (
         <>
             <PageTitle>Joueurs</PageTitle>

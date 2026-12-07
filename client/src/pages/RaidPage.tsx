@@ -1,12 +1,21 @@
 import { ActionIcon, Anchor, Box, Card, Group, Switch, Text, Tooltip } from "@mantine/core"
 import { IconEdit, IconTrash } from "@tabler/icons-react"
+import { useQueryClient } from "@tanstack/react-query"
 import dayjs from "dayjs"
 import _ from "lodash"
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router"
-import type { Raid, RaidSubscription, UserCharacter } from "../api"
+import type { RaidSubscription, UserCharacter } from "../api"
 import { RaidSubscriptionResponse, UserRole } from "../api"
 import { client } from "../api/client"
+import {
+    queryKeys,
+    useAllUserCharacters,
+    useDeleteRaid,
+    useRaid,
+    useRaidSubscriptions,
+    useSaveRaidSubscription,
+} from "../api/queries"
 import { ConfirmModal } from "../components/ConfirmModal"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
@@ -24,14 +33,22 @@ export const RaidPage = (props: { raidId: number }) => {
     const session = useSession()
     const navigate = useNavigate()
 
-    const [raid, setRaid] = useState<Raid>()
-    const [subscriptions, setSubscriptions] = useState<RaidSubscription[]>([])
-    const [userCharacters, setUserCharacters] = useState<UserCharacter[]>([])
-    const [subscription, setSubscription] = useState<RaidSubscription>()
+    const queryClient = useQueryClient()
+
     const [showIndexes, setShowIndexes] = useState(false)
     const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-    const [loading, setLoading] = useState(false)
     const [impersonatedUserId, setImpersonatedUserId] = useState(session.user.id)
+
+    const raidQuery = useRaid(props.raidId)
+    const subscriptionsQuery = useRaidSubscriptions(props.raidId)
+    const userCharactersQuery = useAllUserCharacters()
+    const deleteRaidMutation = useDeleteRaid()
+    const saveSubscriptionMutation = useSaveRaidSubscription()
+
+    const raid = raidQuery.data
+    const subscriptions = subscriptionsQuery.data ?? []
+    const userCharacters = userCharactersQuery.data ?? []
+    const subscription = subscriptions.find(s => s.user.id === impersonatedUserId)
 
     const participants = subscriptions.filter(sub => sub.response === "PRESENT")
     const impersonatedUserCharacters = userCharacters.filter(c => c.user.id === impersonatedUserId)
@@ -43,49 +60,27 @@ export const RaidPage = (props: { raidId: number }) => {
 
     const editRaid = (raidId: number) => navigate(Routes.raid.edit.create({ raidId: String(raidId) }))
     const deleteRaid = (raidId: number) =>
-        client.raids.deleteRaid(raidId).then(() => navigate(Routes.raid.list.create({})))
-    const saveSubscription = (character: UserCharacter | undefined, response: RaidSubscriptionResponse | undefined) => {
-        if (raid) {
-            client.raids
-                .saveRaidSubscription(props.raidId, {
+        deleteRaidMutation.mutate(raidId, { onSuccess: () => navigate(Routes.raid.list.create({})) })
+    const saveSubscription = (character: UserCharacter | undefined, response: RaidSubscriptionResponse | undefined) =>
+        saveSubscriptionMutation.mutate(
+            {
+                raidId: props.raidId,
+                req: {
                     response: response ?? RaidSubscriptionResponse.PRESENT,
                     userId: impersonatedUserId,
                     characterId: character?.id,
-                })
-                .then(resp => {
-                    setSubscriptions(subs => {
-                        const subsWithRemovedUserSubs = subs.filter(s => s.user.id !== impersonatedUserId)
-                        return [...subsWithRemovedUserSubs, resp.data]
-                    })
-                    notifySuccess("Réponse enregistrée")
-                })
-        }
-    }
+                },
+            },
+            { onSuccess: () => notifySuccess("Réponse enregistrée") }
+        )
 
+    // refresh the subscriptions when someone else subscribes, from the website or from discord
     useEffect(() => {
-        setLoading(true)
-        Promise.all([
-            client.raids.getRaid(props.raidId),
-            client.raids.findRaidSubscriptions(props.raidId),
-            client.userCharacters.findAllUserCharacters(),
-        ])
-            .then(([raidResp, subscriptionsResp, userCharactersResp]) => {
-                setRaid(raidResp.data)
-                setSubscriptions(subscriptionsResp.data)
-                setUserCharacters(userCharactersResp.data)
-
-                const userSubscription = subscriptionsResp.data.find(s => s.user.id === impersonatedUserId)
-                setSubscription(userSubscription)
-            })
-            .finally(() => setLoading(false))
-
         const wsClient = client.newWsClient()
         wsClient.onConnect = () => {
             wsClient.subscribe(`/topic/raid/${props.raidId}/subscriptions`, msg => {
                 const sub = JSON.parse(msg.body) as RaidSubscription
-                client.raids.findRaidSubscriptions(props.raidId).then(resp => {
-                    setSubscriptions(resp.data)
-
+                queryClient.invalidateQueries({ queryKey: queryKeys.raidSubscriptions(props.raidId) }).then(() => {
                     if (sub.user.id !== impersonatedUserId) {
                         notifyInfo(`${sub.user.name} s'est enregistré`)
                     }
@@ -97,9 +92,9 @@ export const RaidPage = (props: { raidId: number }) => {
         return () => {
             wsClient.deactivate()
         }
-    }, [props.raidId, impersonatedUserId])
+    }, [props.raidId, impersonatedUserId, queryClient])
 
-    if (loading || !raid) return <Loader />
+    if (!raid || subscriptionsQuery.isPending || userCharactersQuery.isPending) return <Loader />
     return (
         <>
             <Group justify="space-between" align="flex-start">
@@ -138,6 +133,7 @@ export const RaidPage = (props: { raidId: number }) => {
                                 confirmLabel="Effacer"
                                 onCancel={() => setDeleteAlertOpen(false)}
                                 onConfirm={() => deleteRaid(raid.id)}
+                                loading={deleteRaidMutation.isPending}
                             >
                                 Effacer le raid ?
                             </ConfirmModal>
@@ -178,8 +174,11 @@ export const RaidPage = (props: { raidId: number }) => {
                             </Box>
                         )}
                         <SubscriptionSelection
+                            // the selection is initialized from the subscription: reset it when impersonating someone else
+                            key={impersonatedUserId}
                             subscription={subscription}
                             characters={impersonatedUserCharacters}
+                            saving={saveSubscriptionMutation.isPending}
                             onSave={saveSubscription}
                         />
                     </>

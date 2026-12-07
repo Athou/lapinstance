@@ -7,6 +7,7 @@ import { useSession } from "../../hooks/useSession"
 
 export const CharacterEdit = (props: {
     character: UserCharacter
+    saving: boolean
     onSave: (character: UserCharacter) => void
     onCancel: () => void
 }) => {
@@ -64,8 +65,10 @@ export const CharacterEdit = (props: {
                     )}
 
                     <Group gap="xs">
-                        <Button type="submit">Sauver</Button>
-                        <Button variant="default" onClick={props.onCancel}>
+                        <Button type="submit" loading={props.saving}>
+                            Sauver
+                        </Button>
+                        <Button variant="default" onClick={props.onCancel} disabled={props.saving}>
                             Annuler
                         </Button>
                     </Group>

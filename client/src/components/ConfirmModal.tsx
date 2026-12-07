@@ -6,15 +6,16 @@ export const ConfirmModal = (props: {
     confirmLabel: string
     onConfirm: () => void
     onCancel: () => void
+    loading?: boolean
     children: ReactNode
 }) => (
     <Modal opened={props.opened} onClose={props.onCancel} withCloseButton={false} centered>
         {props.children}
         <Group justify="flex-end" mt="md">
-            <Button variant="default" onClick={props.onCancel}>
+            <Button variant="default" onClick={props.onCancel} disabled={props.loading}>
                 Annuler
             </Button>
-            <Button color="red" onClick={props.onConfirm}>
+            <Button color="red" onClick={props.onConfirm} loading={props.loading}>
                 {props.confirmLabel}
             </Button>
         </Group>

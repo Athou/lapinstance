@@ -5,11 +5,13 @@ import "@mantine/schedule/styles.css"
 import { MantineProvider } from "@mantine/core"
 import { DatesProvider } from "@mantine/dates"
 import { Notifications } from "@mantine/notifications"
+import { QueryClientProvider } from "@tanstack/react-query"
 import dayjs from "dayjs"
 import "dayjs/locale/fr"
 import { Suspense } from "react"
 import { createRoot } from "react-dom/client"
 import App from "./App"
+import { queryClient } from "./api/queries"
 import { Loader } from "./components/Loader"
 
 dayjs.locale("fr")
@@ -21,9 +23,11 @@ createRoot(root).render(
     <MantineProvider defaultColorScheme="dark" theme={{ cursorType: "pointer" }}>
         <DatesProvider settings={{ locale: "fr" }}>
             <Notifications />
-            <Suspense fallback={<Loader />}>
-                <App />
-            </Suspense>
+            <QueryClientProvider client={queryClient}>
+                <Suspense fallback={<Loader />}>
+                    <App />
+                </Suspense>
+            </QueryClientProvider>
         </DatesProvider>
     </MantineProvider>
 )

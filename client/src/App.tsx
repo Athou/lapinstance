@@ -12,7 +12,10 @@ import { Routes } from "./Routes"
 
 const RaidPageRoute = () => <RaidPage raidId={Number(useParams().raidId)} />
 const RaidEditPageRoute = () => <RaidEditPage raidId={Number(useParams().raidId)} />
-const UserPageRoute = () => <UserPage userId={Number(useParams().userId)} />
+const UserPageRoute = () => {
+    const userId = Number(useParams().userId)
+    return <UserPage key={userId} userId={userId} />
+}
 const ProfilePageRoute = () => <UserPage userId={useSession().user.id} />
 
 const App = () => (

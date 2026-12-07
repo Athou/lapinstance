@@ -1,10 +1,9 @@
 import { Box, Button, Grid, Group, Switch, Title } from "@mantine/core"
 import dayjs from "dayjs"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useNavigate } from "react-router"
-import type { Raid, RaidSubscription } from "../api"
 import { RaidResetDuration, UserRole } from "../api"
-import { client } from "../api/client"
+import { useRaidResets, useRaids, useUserSubscriptions } from "../api/queries"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import type { RaidReset } from "../components/raids/RaidCalendar"
@@ -14,58 +13,34 @@ import { useSession } from "../hooks/useSession"
 import { Routes } from "../Routes"
 
 export const RaidsPage = () => {
-    const [raids, setRaids] = useState<Raid[]>([])
-    const [raidResets, setRaidResets] = useState<RaidReset[]>([])
     const [raidResetFilter, setRaidResetFilter] = useState<Map<RaidResetDuration, boolean>>(
         new Map<RaidResetDuration, boolean>()
     )
-    const [userSubscriptions, setUserSubscriptions] = useState<RaidSubscription[]>()
-    const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
     const session = useSession()
     const showRaid = (raidId: number) => navigate(Routes.raid.show.create({ raidId: String(raidId) }))
 
-    useEffect(() => {
-        setLoading(true)
+    const raidResetFrom = dayjs().subtract(1, "month").startOf("month").valueOf()
+    const raidResetUntil = dayjs().add(1, "month").endOf("month").valueOf()
 
-        const raidResetFrom = dayjs().subtract(1, "month").startOf("month").valueOf()
-        const raidResetUntil = dayjs().add(1, "month").endOf("month").valueOf()
+    const raidsQuery = useRaids()
+    const userSubscriptions = useUserSubscriptions(session.user.id)
+    const fiveDaysResets = useRaidResets(RaidResetDuration.FIVE_DAYS, raidResetFrom, raidResetUntil)
+    const threeDaysResets = useRaidResets(RaidResetDuration.THREE_DAYS, raidResetFrom, raidResetUntil)
 
-        Promise.all([
-            client.raids.findAllRaids(),
-            client.users.findAllSubscriptions(session.user.id),
-            client.raidTypes.nextReset(RaidResetDuration.FIVE_DAYS, {
-                from: raidResetFrom,
-                until: raidResetUntil,
-            }),
-            client.raidTypes.nextReset(RaidResetDuration.THREE_DAYS, {
-                from: raidResetFrom,
-                until: raidResetUntil,
-            }),
-        ])
-            .then(([raidsResp, subsResp, fiveDaysResetResp, threeDaysResetResp]) => {
-                setRaids(raidsResp.data)
-                setUserSubscriptions(subsResp.data)
-
-                const resets: RaidReset[] = []
-                resets.push(
-                    ...fiveDaysResetResp.data.map(r => ({
-                        date: r,
-                        label: "5J",
-                        raidResetDuration: RaidResetDuration.FIVE_DAYS,
-                    }))
-                )
-                resets.push(
-                    ...threeDaysResetResp.data.map(r => ({
-                        date: r,
-                        label: "3J",
-                        raidResetDuration: RaidResetDuration.THREE_DAYS,
-                    }))
-                )
-                setRaidResets(resets)
-            })
-            .finally(() => setLoading(false))
-    }, [session.user.id])
+    const raids = raidsQuery.data ?? []
+    const raidResets: RaidReset[] = [
+        ...(fiveDaysResets.data ?? []).map(r => ({
+            date: r,
+            label: "5J",
+            raidResetDuration: RaidResetDuration.FIVE_DAYS,
+        })),
+        ...(threeDaysResets.data ?? []).map(r => ({
+            date: r,
+            label: "3J",
+            raidResetDuration: RaidResetDuration.THREE_DAYS,
+        })),
+    ]
 
     const now = Date.now()
     const futureRaids = raids.filter(raid => now < raid.date).sort((a, b) => a.date - b.date)
@@ -76,7 +51,8 @@ export const RaidsPage = () => {
         setRaidResetFilter(new Map(raidResetFilter))
     }
 
-    if (loading) return <Loader />
+    if (raidsQuery.isPending || userSubscriptions.isPending || fiveDaysResets.isPending || threeDaysResets.isPending)
+        return <Loader />
     return (
         <>
             <PageTitle>Raids</PageTitle>
@@ -90,7 +66,7 @@ export const RaidsPage = () => {
                             <RaidCard
                                 key={raid.id}
                                 raid={raid}
-                                userSubscription={userSubscriptions?.find(s => s.raid.id === raid.id)}
+                                userSubscription={userSubscriptions.data?.find(s => s.raid.id === raid.id)}
                                 onClick={raidId => showRaid(raidId)}
                             />
                         ))}

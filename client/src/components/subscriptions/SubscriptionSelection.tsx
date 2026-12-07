@@ -10,6 +10,7 @@ import { SpecIcon } from "../spec-icons/SpecIcon"
 export const SubscriptionSelection = (props: {
     subscription?: RaidSubscription
     characters: UserCharacter[]
+    saving: boolean
     onSave: (character: UserCharacter | undefined, response: RaidSubscriptionResponse | undefined) => void
 }) => {
     const responses = [RaidSubscriptionResponse.LATE, RaidSubscriptionResponse.BENCH, RaidSubscriptionResponse.ABSENT]
@@ -71,7 +72,7 @@ export const SubscriptionSelection = (props: {
                         ))}
                     </Stack>
                 </Radio.Group>
-                <Button type="submit" mt="md" disabled={!selectedCharacter && !selectedResponse}>
+                <Button type="submit" mt="md" disabled={!selectedCharacter && !selectedResponse} loading={props.saving}>
                     Enregistrer
                 </Button>
             </form>

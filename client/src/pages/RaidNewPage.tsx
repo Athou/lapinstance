@@ -1,22 +1,16 @@
-import { useEffect, useState } from "react"
-import type { RaidTextChannel } from "../api"
-import { client } from "../api/client"
+import { useRaidTextChannels } from "../api/queries"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
 import { RaidEdit } from "../components/raids/RaidEdit"
 
 export const RaidNewPage = () => {
-    const [raidTextChannels, setRaidTextChannels] = useState<RaidTextChannel[]>()
+    const raidTextChannels = useRaidTextChannels()
 
-    useEffect(() => {
-        client.raidTextChannels.getAll().then(resp => setRaidTextChannels(resp.data))
-    }, [])
-
-    if (!raidTextChannels) return <Loader />
+    if (!raidTextChannels.data) return <Loader />
     return (
         <>
             <PageTitle>Nouveau raid</PageTitle>
-            <RaidEdit raidTextChannels={raidTextChannels} />
+            <RaidEdit raidTextChannels={raidTextChannels.data} />
         </>
     )
 }

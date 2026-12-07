@@ -1,9 +1,7 @@
 import type { ComboboxItem, OptionsFilter } from "@mantine/core"
 import { Select } from "@mantine/core"
 import _ from "lodash"
-import { useEffect, useState } from "react"
-import type { User } from "../api"
-import { client } from "../api/client"
+import { useUsers } from "../api/queries"
 import { useSession } from "../hooks/useSession"
 
 const normalizeForSearch = (str: string) => _.deburr(str).toLowerCase()
@@ -14,17 +12,11 @@ const filter: OptionsFilter = ({ options, search }) =>
 
 export const UserPicker = (props: { label?: string; userId: number; onChange: (id: number) => void }) => {
     const session = useSession()
-    const [users, setUsers] = useState<User[]>()
+    const allUsers = useUsers()
 
-    useEffect(() => {
-        client.users.findAllUsers().then(resp => {
-            const activeUsers = resp.data.filter(u => u.id === session.user.id || !u.disabled)
-            const sortedActiveUsers = _.sortBy(activeUsers, u => u.name.toLowerCase())
-            setUsers(sortedActiveUsers)
-        })
-    }, [session.user.id])
-
-    if (!users) return null
+    if (!allUsers.data) return null
+    const activeUsers = allUsers.data.filter(u => u.id === session.user.id || !u.disabled)
+    const users = _.sortBy(activeUsers, u => u.name.toLowerCase())
     return (
         <Select
             label={props.label}

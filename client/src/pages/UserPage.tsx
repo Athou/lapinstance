@@ -1,8 +1,8 @@
 import { Box, Button, Grid, Switch, Title } from "@mantine/core"
-import { useEffect, useState } from "react"
-import type { User, UserCharacter } from "../api"
+import { useState } from "react"
+import type { UserCharacter } from "../api"
 import { CharacterSpec, UserRole } from "../api"
-import { client } from "../api/client"
+import { useDeleteUserCharacter, useSaveUser, useSaveUserCharacter, useUser, useUserCharacters } from "../api/queries"
 import { ConfirmModal } from "../components/ConfirmModal"
 import { CharacterCard } from "../components/characters/CharacterCard"
 import { CharacterEdit } from "../components/characters/CharacterEdit"
@@ -11,115 +11,98 @@ import { PageTitle } from "../components/PageTitle"
 import { useSession } from "../hooks/useSession"
 import { notifySuccess } from "../notifications"
 
-type EditableUserCharacter = UserCharacter & { editMode: boolean }
 const NEW_CHARACTER_ID = 0
 
 export const UserPage = (props: { userId: number }) => {
-    const [user, setUser] = useState<User>()
-    const [characters, setCharacters] = useState<EditableUserCharacter[]>([])
     const [disablingConfirmationOpen, setDisablingConfirmationOpen] = useState(false)
     const [deletingCharacter, setDeletingCharacter] = useState<UserCharacter>()
-    const [loading, setLoading] = useState(false)
+    // characters currently displayed as an edit form
+    const [editedCharacterIds, setEditedCharacterIds] = useState<Set<number>>(new Set())
+    // character being created, not saved yet
+    const [newCharacter, setNewCharacter] = useState<UserCharacter>()
     const session = useSession()
 
+    const userQuery = useUser(props.userId)
+    const charactersQuery = useUserCharacters(props.userId)
+    const saveUserMutation = useSaveUser()
+    const saveCharacterMutation = useSaveUserCharacter()
+    const deleteCharacterMutation = useDeleteUserCharacter()
+
+    const user = userQuery.data
+    const characters = [...(charactersQuery.data ?? []), ...(newCharacter ? [newCharacter] : [])]
+    // only one character request at a time, they may all change which character is the main one
+    const characterRequestPending = saveCharacterMutation.isPending || deleteCharacterMutation.isPending
+
     const editable = session.hasRole(UserRole.ADMIN) || session.user.id === props.userId
+    const showAddButton = editable && !newCharacter
 
-    const showEditButton = editable
-    const showAddButton = editable && characters.filter(c => c.id === 0).length === 0
+    const setEditMode = (id: number, editMode: boolean) =>
+        setEditedCharacterIds(ids => {
+            const newIds = new Set(ids)
+            if (editMode) newIds.add(id)
+            else newIds.delete(id)
+            return newIds
+        })
 
-    const enableUser = () =>
-        user && client.users.saveUser(user.id, { disabled: false }).then(resp => setUser(resp.data))
-    const disableUser = () => {
-        if (user) {
-            client.users.saveUser(user.id, { disabled: true }).then(resp => {
-                setUser(resp.data)
-                setDisablingConfirmationOpen(false)
-            })
-        }
-    }
+    const enableUser = () => saveUserMutation.mutate({ userId: props.userId, req: { disabled: false } })
+    const disableUser = () =>
+        saveUserMutation.mutate(
+            { userId: props.userId, req: { disabled: true } },
+            { onSuccess: () => setDisablingConfirmationOpen(false) }
+        )
 
     const addCharacter = () => {
         if (user) {
-            setCharacters(chars => [
-                ...chars,
-                {
-                    id: NEW_CHARACTER_ID,
-                    name: "",
-                    spec: CharacterSpec.DRUID_BALANCE,
-                    main: chars.length === 0,
-                    editMode: true,
-                    user,
-                },
-            ])
+            setNewCharacter({
+                id: NEW_CHARACTER_ID,
+                name: "",
+                spec: CharacterSpec.DRUID_BALANCE,
+                main: characters.length === 0,
+                user,
+            })
         }
     }
 
-    const saveCharacter = (char: UserCharacter) => {
-        client.users
-            .saveUserCharacter(props.userId, {
-                characterId: char.id === NEW_CHARACTER_ID ? undefined : char.id,
-                name: char.name,
-                spec: char.spec,
-                offSpec: char.offSpec,
-                main: char.main,
-            })
-            .then(resp => {
-                const savedId = char.id === NEW_CHARACTER_ID ? NEW_CHARACTER_ID : resp.data.id
-                setCharacters(chars =>
-                    chars.map(existing => {
-                        if (existing.id === savedId) return { ...resp.data, editMode: false }
-                        // only one main character per user, the server demoted the previous one
-                        if (resp.data.main && existing.main) return { ...existing, main: false }
-                        return existing
-                    })
-                )
-                notifySuccess("Personnage enregistré")
-            })
-    }
+    const saveCharacter = (char: UserCharacter) =>
+        saveCharacterMutation.mutate(
+            {
+                userId: props.userId,
+                req: {
+                    characterId: char.id === NEW_CHARACTER_ID ? undefined : char.id,
+                    name: char.name,
+                    spec: char.spec,
+                    offSpec: char.offSpec,
+                    main: char.main,
+                },
+            },
+            {
+                onSuccess: () => {
+                    if (char.id === NEW_CHARACTER_ID) setNewCharacter(undefined)
+                    else setEditMode(char.id, false)
+                    notifySuccess("Personnage enregistré")
+                },
+            }
+        )
 
     const setMainCharacter = (char: UserCharacter) => saveCharacter({ ...char, main: true })
 
-    const deleteCharacter = (char: UserCharacter) => {
-        client.users.deleteUserCharacter(props.userId, char.id).then(() => {
-            setDeletingCharacter(undefined)
-            // the server promotes another character when the main one is deleted, reload to get it
-            client.users
-                .findAllUserCharacters(props.userId)
-                .then(resp => setCharacters(resp.data.map(c => ({ ...c, editMode: false }))))
-            notifySuccess("Personnage supprimé")
-        })
-    }
-
-    const editCharacter = (id: number) => {
-        setCharacters(chars => chars.map(existing => (existing.id === id ? { ...existing, editMode: true } : existing)))
-    }
+    const deleteCharacter = (char: UserCharacter) =>
+        deleteCharacterMutation.mutate(
+            { userId: props.userId, characterId: char.id },
+            {
+                onSuccess: () => {
+                    setDeletingCharacter(undefined)
+                    notifySuccess("Personnage supprimé")
+                },
+            }
+        )
 
     const cancelEditCharacter = (id: number) => {
-        if (id === NEW_CHARACTER_ID) {
-            setCharacters(chars => chars.filter(c => c.id !== NEW_CHARACTER_ID))
-        } else {
-            setCharacters(chars =>
-                chars.map(existing => (existing.id === id ? { ...existing, editMode: false } : existing))
-            )
-        }
+        if (id === NEW_CHARACTER_ID) setNewCharacter(undefined)
+        else setEditMode(id, false)
     }
 
-    useEffect(() => {
-        setLoading(true)
-        Promise.all([client.users.getUser(props.userId), client.users.findAllUserCharacters(props.userId)])
-            .then(([userResp, charsResp]) => {
-                setUser(userResp.data)
-                setCharacters(
-                    charsResp.data.map(c => ({
-                        ...c,
-                        editMode: false,
-                    }))
-                )
-            })
-            .finally(() => setLoading(false))
-    }, [props.userId])
-
-    if (loading || !user) return <Loader />
+    if (!user || charactersQuery.isPending) return <Loader />
     return (
         <>
             <PageTitle>{user.name}</PageTitle>
@@ -128,6 +111,7 @@ export const UserPage = (props: { userId: number }) => {
                 <Switch
                     mb="md"
                     checked={!user.disabled}
+                    disabled={saveUserMutation.isPending}
                     label="Actif"
                     onChange={() => (user.disabled ? enableUser() : setDisablingConfirmationOpen(true))}
                 />
@@ -137,6 +121,7 @@ export const UserPage = (props: { userId: number }) => {
                 confirmLabel="Désactiver"
                 onCancel={() => setDisablingConfirmationOpen(false)}
                 onConfirm={() => disableUser()}
+                loading={saveUserMutation.isPending}
             >
                 Désactiver le compte de {user.name} ?
             </ConfirmModal>
@@ -146,6 +131,7 @@ export const UserPage = (props: { userId: number }) => {
                 confirmLabel="Supprimer"
                 onCancel={() => setDeletingCharacter(undefined)}
                 onConfirm={() => deletingCharacter && deleteCharacter(deletingCharacter)}
+                loading={deleteCharacterMutation.isPending}
             >
                 Supprimer le personnage {deletingCharacter?.name} ? Ses inscriptions aux raids seront aussi supprimées.
             </ConfirmModal>
@@ -157,18 +143,20 @@ export const UserPage = (props: { userId: number }) => {
                 <Grid.Col span={{ base: 12, md: 6 }}>
                     {characters.map(char => (
                         <Box key={char.id} mb="md">
-                            {char.editMode ? (
+                            {char.id === NEW_CHARACTER_ID || editedCharacterIds.has(char.id) ? (
                                 <CharacterEdit
                                     character={char}
+                                    saving={characterRequestPending}
                                     onSave={saveCharacter}
                                     onCancel={() => cancelEditCharacter(char.id)}
                                 />
                             ) : (
                                 <CharacterCard
                                     character={char}
-                                    editable={showEditButton}
+                                    editable={editable}
                                     deletable={session.hasRole(UserRole.ADMIN)}
-                                    onEdit={() => editCharacter(char.id)}
+                                    loading={characterRequestPending}
+                                    onEdit={() => setEditMode(char.id, true)}
                                     onSetMain={() => setMainCharacter(char)}
                                     onDelete={() => setDeletingCharacter(char)}
                                 />

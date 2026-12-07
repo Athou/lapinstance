@@ -3,7 +3,7 @@ import { IconFlame, IconLogout, IconRefresh, IconUser, IconUsers } from "@tabler
 import type { ReactNode } from "react"
 import { useMatch, useNavigate } from "react-router"
 import { UserRole } from "../api"
-import { client } from "../api/client"
+import { useReconnect } from "../api/queries"
 import { useSession } from "../hooks/useSession"
 import { notifySuccess } from "../notifications"
 import { Routes } from "../Routes"
@@ -22,8 +22,9 @@ export const Header = () => {
     const usersLinkActive = !!useMatch(Routes.user.list.template)
     const profileLinkActive = !!useMatch(Routes.profile.template)
 
+    const reconnect = useReconnect()
     const refreshDiscordRolesClicked = () => {
-        client.system.reconnect().then(() => notifySuccess("Rôles rafraîchis"))
+        reconnect.mutate(undefined, { onSuccess: () => notifySuccess("Rôles rafraîchis") })
     }
 
     return (
@@ -56,6 +57,7 @@ export const Header = () => {
                             color="gray"
                             size="lg"
                             aria-label="Rafraîchir les rôles Discord"
+                            loading={reconnect.isPending}
                             onClick={refreshDiscordRolesClicked}
                         >
                             <IconRefresh size={18} />

@@ -5,7 +5,7 @@ import type { FormEvent } from "react"
 import { useState } from "react"
 import { useNavigate } from "react-router"
 import type { Raid, RaidTextChannel, SaveRaidRequest } from "../../api"
-import { client } from "../../api/client"
+import { useSaveRaid } from "../../api/queries"
 import { Routes } from "../../Routes"
 
 export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel[] }) => {
@@ -20,9 +20,9 @@ export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel
     )
     const [date, setDate] = useState(props.raid?.date ?? newRaidDate.valueOf())
     const [comment, setComment] = useState(props.raid?.comment)
-    const [saving, setSaving] = useState(false)
 
     const navigate = useNavigate()
+    const saveRaid = useSaveRaid()
 
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -36,11 +36,7 @@ export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel
             comment,
         }
 
-        setSaving(true)
-        client.raids
-            .saveRaid(req)
-            .then(() => navigate(Routes.raid.list.create({})))
-            .finally(() => setSaving(false))
+        saveRaid.mutate(req, { onSuccess: () => navigate(Routes.raid.list.create({})) })
     }
 
     const handleCancel = () => navigate(Routes.raid.list.create({}))
@@ -92,7 +88,7 @@ export const RaidEdit = (props: { raid?: Raid; raidTextChannels: RaidTextChannel
                 />
 
                 <Group gap="xs">
-                    <Button type="submit" loading={saving}>
+                    <Button type="submit" loading={saveRaid.isPending}>
                         Enregistrer
                     </Button>
                     <Button variant="default" onClick={handleCancel}>

@@ -1,6 +1,7 @@
-import { atom, useAtomValue } from "jotai"
-import type { User, UserRole } from "../api"
+import { useSuspenseQuery } from "@tanstack/react-query"
+import type { Session as ApiSession, User, UserRole } from "../api"
 import { client } from "../api/client"
+import { queryKeys } from "../api/queries"
 
 type Session = {
     user: User
@@ -8,13 +9,19 @@ type Session = {
     hasRole: (role: UserRole) => boolean
 }
 
-const sessionAtom = atom(async (): Promise<Session> => {
-    const resp = await client.sessions.getCurrentUser()
-    return {
-        user: resp.data.user,
-        roles: resp.data.roles,
-        hasRole: role => resp.data.roles.some(r => r === role),
-    }
+// defined outside of the hook so that the query only recomputes it when the session data changes
+const toSession = (session: ApiSession): Session => ({
+    user: session.user,
+    roles: session.roles,
+    hasRole: role => session.roles.some(r => r === role),
 })
 
-export const useSession = () => useAtomValue(sessionAtom)
+/** the logged in user, suspends until it is loaded */
+export const useSession = () =>
+    useSuspenseQuery({
+        queryKey: queryKeys.session,
+        queryFn: () => client.sessions.getCurrentUser().then(r => r.data),
+        // loaded once, never refetched (on focus, navigation, ...)
+        staleTime: Number.POSITIVE_INFINITY,
+        select: toSession,
+    }).data
