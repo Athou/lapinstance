@@ -1,5 +1,6 @@
 package be.hehehe.lapinstance;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -50,6 +51,43 @@ class UserControllerTests {
         saveCharacter(
                         "{\"name\": \"Dualspec\", \"spec\": \"PRIEST_SHADOW\", \"offSpec\": \"PRIEST_SHADOW\", \"main\": false}")
                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
+    }
+
+    @Test
+    void deleteCharacterAlsoDeletesItsSubscriptions() throws Exception {
+        // Albin (9) of user 4 is subscribed to raid 1
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/4/characters/9"))
+                .andExpect(MockMvcResultMatchers.status().isOk());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/users/4/characters"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[*].id").value(Matchers.not(Matchers.hasItem(9))));
+        mockMvc.perform(MockMvcRequestBuilders.get("/users/4/subscriptions"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void deleteMainCharacterPromotesRemainingCharacter() throws Exception {
+        // Harmen (7) is the main of user 4, Albin (9) is the other character
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/4/characters/7"))
+                .andExpect(MockMvcResultMatchers.status().isOk());
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/users/4/characters"))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.length()").value(1))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].id").value(9))
+                .andExpect(MockMvcResultMatchers.jsonPath("$[0].main").value(true));
+    }
+
+    @Test
+    void deleteCharacterOfAnotherUserIsNotFound() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/1/characters/9"))
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(authorities = "USER")
+    void deleteCharacterRequiresAdmin() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.delete("/users/4/characters/9"))
+                .andExpect(MockMvcResultMatchers.status().isForbidden());
     }
 
     private ResultActions saveCharacter(String json) throws Exception {

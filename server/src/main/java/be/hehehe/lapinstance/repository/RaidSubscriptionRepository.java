@@ -15,6 +15,8 @@ public interface RaidSubscriptionRepository extends JpaRepository<RaidSubscripti
 
     List<RaidSubscription> findByUserId(long userId);
 
+    List<RaidSubscription> findByCharacterId(long characterId);
+
     Optional<RaidSubscription> findByRaidIdAndUserId(long raidId, long userId);
 
     @Transactional

@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -86,6 +87,13 @@ public class UserController {
         character.setUser(userRepository.findById(userId).orElseThrow(ResourceNotFoundException::new));
 
         return userCharacterService.saveUserCharacter(character);
+    }
+
+    @PreAuthorize(UserRole.PreAuthorizeStrings.ADMIN)
+    @DeleteMapping("{userId}/characters/{characterId}")
+    public void deleteUserCharacter(
+            @PathVariable("userId") long userId, @PathVariable("characterId") long characterId) {
+        userCharacterService.deleteUserCharacter(userId, characterId);
     }
 
     @GetMapping("{userId}/subscriptions")

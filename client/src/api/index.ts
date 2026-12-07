@@ -192,6 +192,14 @@ export class UserControllerClient<O> {
     }
 
     /**
+     * HTTP DELETE /users/{userId}/characters/{characterId}
+     * Java method: be.hehehe.lapinstance.controller.UserController.deleteUserCharacter
+     */
+    deleteUserCharacter(userId: number, characterId: number, options?: O): RestResponse<void> {
+        return this.httpClient.request({ method: "DELETE", url: uriEncoding`users/${userId}/characters/${characterId}`, options: options });
+    }
+
+    /**
      * HTTP GET /users/{userId}/subscriptions
      * Java method: be.hehehe.lapinstance.controller.UserController.findAllSubscriptions
      */

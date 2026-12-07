@@ -1,5 +1,5 @@
 import { ActionIcon, Card, Group, Text, Title, Tooltip } from "@mantine/core"
-import { IconCircleCheck, IconEdit, IconStar } from "@tabler/icons-react"
+import { IconCircleCheck, IconEdit, IconStar, IconTrash } from "@tabler/icons-react"
 import type { UserCharacter } from "../../api"
 import { characterSpecLabels } from "../../api/utils"
 import { SpecIcon } from "../spec-icons/SpecIcon"
@@ -7,8 +7,10 @@ import { SpecIcon } from "../spec-icons/SpecIcon"
 export const CharacterCard = (props: {
     character: UserCharacter
     editable: boolean
+    deletable: boolean
     onEdit: () => void
     onSetMain: () => void
+    onDelete: () => void
 }) => (
     <Card withBorder shadow="sm">
         <Group gap="xs" wrap="nowrap">
@@ -27,6 +29,13 @@ export const CharacterCard = (props: {
                 <ActionIcon variant="default" size="lg" aria-label="Modifier" onClick={props.onEdit}>
                     <IconEdit size={18} />
                 </ActionIcon>
+            )}
+            {props.deletable && (
+                <Tooltip label="Supprimer">
+                    <ActionIcon variant="default" color="red" size="lg" aria-label="Supprimer" onClick={props.onDelete}>
+                        <IconTrash size={18} />
+                    </ActionIcon>
+                </Tooltip>
             )}
         </Group>
         <Group gap="xs">

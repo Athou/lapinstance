@@ -18,6 +18,7 @@ export const UserPage = (props: { userId: number }) => {
     const [user, setUser] = useState<User>()
     const [characters, setCharacters] = useState<EditableUserCharacter[]>([])
     const [disablingConfirmationOpen, setDisablingConfirmationOpen] = useState(false)
+    const [deletingCharacter, setDeletingCharacter] = useState<UserCharacter>()
     const [loading, setLoading] = useState(false)
     const session = useSession()
 
@@ -78,6 +79,17 @@ export const UserPage = (props: { userId: number }) => {
 
     const setMainCharacter = (char: UserCharacter) => saveCharacter({ ...char, main: true })
 
+    const deleteCharacter = (char: UserCharacter) => {
+        client.users.deleteUserCharacter(props.userId, char.id).then(() => {
+            setDeletingCharacter(undefined)
+            // the server promotes another character when the main one is deleted, reload to get it
+            client.users
+                .findAllUserCharacters(props.userId)
+                .then(resp => setCharacters(resp.data.map(c => ({ ...c, editMode: false }))))
+            notifySuccess("Personnage supprimé")
+        })
+    }
+
     const editCharacter = (id: number) => {
         setCharacters(chars => chars.map(existing => (existing.id === id ? { ...existing, editMode: true } : existing)))
     }
@@ -129,6 +141,15 @@ export const UserPage = (props: { userId: number }) => {
                 Désactiver le compte de {user.name} ?
             </ConfirmModal>
 
+            <ConfirmModal
+                opened={!!deletingCharacter}
+                confirmLabel="Supprimer"
+                onCancel={() => setDeletingCharacter(undefined)}
+                onConfirm={() => deletingCharacter && deleteCharacter(deletingCharacter)}
+            >
+                Supprimer le personnage {deletingCharacter?.name} ? Ses inscriptions aux raids seront aussi supprimées.
+            </ConfirmModal>
+
             <Title order={4} mb="sm">
                 Personnages
             </Title>
@@ -146,8 +167,10 @@ export const UserPage = (props: { userId: number }) => {
                                 <CharacterCard
                                     character={char}
                                     editable={showEditButton}
+                                    deletable={session.hasRole(UserRole.ADMIN)}
                                     onEdit={() => editCharacter(char.id)}
                                     onSetMain={() => setMainCharacter(char)}
+                                    onDelete={() => setDeletingCharacter(char)}
                                 />
                             )}
                         </Box>
