@@ -3,10 +3,10 @@ import dayjs from "dayjs"
 import _ from "lodash"
 import { useNavigate } from "react-router"
 import type { RaidSubscription } from "../../api"
-import { CharacterRole, characterRoleLabels, characterSpecLabels, specToRoleMapping } from "../../api/utils"
+import { CharacterRole, characterRoleLabels, specToRoleMapping } from "../../api/utils"
 import { useSession } from "../../hooks/useSession"
 import { Routes } from "../../Routes"
-import { SpecIcon } from "../spec-icons/SpecIcon"
+import { CharacterSpecIcons } from "../spec-icons/CharacterSpecIcons"
 
 export type SubscriptionModel = RaidSubscription & {
     mainCharacterName?: string
@@ -38,20 +38,7 @@ const RaidSubscriptionList = (props: { title: string; subscriptions: Subscriptio
             <Title order={5} mb="xs">{`${props.title} (${sortedSubscriptions.length})`}</Title>
             {sortedSubscriptions.map(sub => (
                 <div key={sub.id}>
-                    {sub.character && (
-                        <Tooltip label={characterSpecLabels[sub.character.spec]}>
-                            <span>
-                                <SpecIcon spec={sub.character.spec} />
-                            </span>
-                        </Tooltip>
-                    )}
-                    {sub.character?.offSpec && (
-                        <Tooltip label={`Off-spec : ${characterSpecLabels[sub.character.offSpec]}`}>
-                            <span style={{ opacity: 0.6, marginLeft: 2 }}>
-                                <SpecIcon spec={sub.character.offSpec} size={12} />
-                            </span>
-                        </Tooltip>
-                    )}
+                    {sub.character && <CharacterSpecIcons character={sub.character} />}
                     {props.showIndexes && <RaidSubscriptionOrder index={sub.index} date={sub.date} />}
                     <Anchor
                         component="button"

@@ -7,7 +7,7 @@ import type { UserCharacter } from "../api"
 import { client } from "../api/client"
 import { Loader } from "../components/Loader"
 import { PageTitle } from "../components/PageTitle"
-import { SpecIcon } from "../components/spec-icons/SpecIcon"
+import { CharacterSpecIcons } from "../components/spec-icons/CharacterSpecIcons"
 import { Routes } from "../Routes"
 
 const CharacterName = (props: { name: string }) => (
@@ -52,13 +52,13 @@ export const UsersPage = () => {
                 onClick={() => navigate(Routes.user.show.create({ userId: String(char.user.id) }))}
             >
                 <Table.Td>
-                    <SpecIcon spec={char.spec} />
+                    <CharacterSpecIcons character={char} />
                     <CharacterName name={char.name} />
                 </Table.Td>
                 <Table.Td>
                     {rerolls.map(r => (
                         <Fragment key={r.id}>
-                            <SpecIcon spec={r.spec} />
+                            <CharacterSpecIcons character={r} />
                             <CharacterName name={r.name} />
                         </Fragment>
                     ))}
