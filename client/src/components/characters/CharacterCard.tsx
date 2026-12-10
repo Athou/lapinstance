@@ -13,7 +13,7 @@ export const CharacterCard = (props: {
     onSetMain: () => void
     onDelete: () => void
 }) => (
-    <Card shadow="sm" style={{ borderTop: `3px solid ${specColor(props.character.spec)}` }}>
+    <Card withBorder>
         <Group gap="xs" wrap="nowrap">
             {props.character.main && (
                 <Tooltip label="Main">

@@ -1,5 +1,5 @@
 import type { MantineColorsTuple } from "@mantine/core"
-import { ActionIcon, Button, Card, createTheme, Tooltip } from "@mantine/core"
+import { createTheme } from "@mantine/core"
 
 const gold: MantineColorsTuple = [
     "#fff8e1",
@@ -28,29 +28,10 @@ const dark: MantineColorsTuple = [
     "#0c0e15",
 ]
 
-export const displayFont = "Cinzel, 'Trajan Pro', 'Palatino Linotype', Georgia, serif"
-
 export const theme = createTheme({
     cursorType: "pointer",
     primaryColor: "gold",
     primaryShade: { light: 7, dark: 7 },
     colors: { gold, dark },
-    defaultRadius: "md",
-    headings: {
-        fontFamily: displayFont,
-        fontWeight: "700",
-    },
-    components: {
-        Card: Card.extend({
-            defaultProps: { withBorder: true, radius: "md" },
-            styles: {
-                root: {
-                    background: "var(--mantine-color-dark-6)",
-                },
-            },
-        }),
-        Button: Button.extend({ defaultProps: { radius: "md" } }),
-        ActionIcon: ActionIcon.extend({ defaultProps: { radius: "md" } }),
-        Tooltip: Tooltip.extend({ defaultProps: { withArrow: true } }),
-    },
+    defaultRadius: "sm",
 })

@@ -1,4 +1,4 @@
-import { Anchor, Badge, Box, Group, SimpleGrid, Text, Title, Tooltip } from "@mantine/core"
+import { Anchor, Box, SimpleGrid, Text, Title, Tooltip } from "@mantine/core"
 import dayjs from "dayjs"
 import _ from "lodash"
 import { useNavigate } from "react-router"
@@ -15,9 +15,9 @@ export type SubscriptionModel = RaidSubscription & {
 
 const RaidSubscriptionOrder = (props: { index: number; date: number }) => (
     <Tooltip label={dayjs(props.date).format("DD/MM/YYYY HH:mm")}>
-        <Badge variant="light" color="gray" radius="xl" mx={6}>
-            {props.index + 1}
-        </Badge>
+        <Text span c="dimmed" size="sm" mx={6}>
+            #{props.index + 1}
+        </Text>
     </Tooltip>
 )
 
@@ -35,12 +35,12 @@ const RaidSubscriptionList = (props: { title: string; subscriptions: Subscriptio
 
     return (
         <Box mb="xl">
-            <Group gap="xs" mb="xs" pb={4} style={{ borderBottom: "1px solid var(--mantine-color-default-border)" }}>
-                <Title order={5}>{props.title}</Title>
-                <Badge variant="light" size="sm" radius="sm">
-                    {sortedSubscriptions.length}
-                </Badge>
-            </Group>
+            <Title order={5} mb="xs">
+                {props.title}{" "}
+                <Text span c="dimmed" inherit>
+                    ({sortedSubscriptions.length})
+                </Text>
+            </Title>
             {sortedSubscriptions.map(sub => {
                 const isMe = session.user.id === sub.user.id
                 return (
@@ -85,12 +85,12 @@ export const SubscriptionList = (props: { subscriptions: SubscriptionModel[]; sh
 
     return (
         <>
-            <Group gap="xs" mb="md">
-                <Title order={4}>Inscrits</Title>
-                <Badge size="lg" radius="sm">
-                    {presents.length}
-                </Badge>
-            </Group>
+            <Title order={4} mb="md">
+                Inscrits{" "}
+                <Text span c="dimmed" inherit>
+                    ({presents.length})
+                </Text>
+            </Title>
             <SimpleGrid cols={{ base: 2, md: 4 }}>
                 {roleList(CharacterRole.TANK)}
                 {roleList(CharacterRole.MELEE)}

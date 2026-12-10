@@ -39,7 +39,7 @@ export const CharacterEdit = (props: {
     }
 
     return (
-        <Card shadow="sm">
+        <Card withBorder>
             <form onSubmit={handleSubmit}>
                 <Stack gap="sm">
                     <TextInput label="Nom" required value={name} onChange={e => setName(e.currentTarget.value)} />

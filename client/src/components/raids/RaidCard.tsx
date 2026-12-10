@@ -1,17 +1,37 @@
 import { Card, Group, Text, Title } from "@mantine/core"
-import { IconCalendarEvent } from "@tabler/icons-react"
 import dayjs from "dayjs"
-import type { ReactNode } from "react"
 import type { Raid, RaidSubscription } from "../../api"
 import { RaidSubscriptionResponse } from "../../api"
+import { raidSubscriptionResponseLabels } from "../../api/utils"
 import { ResponseIcon } from "../response-icons/ResponseIcon"
 import { SpecIcon } from "../spec-icons/SpecIcon"
 
 const responseColors = {
-    [RaidSubscriptionResponse.PRESENT]: "var(--mantine-color-green-6)",
-    [RaidSubscriptionResponse.LATE]: "var(--mantine-color-yellow-6)",
-    [RaidSubscriptionResponse.BENCH]: "var(--mantine-color-gray-6)",
-    [RaidSubscriptionResponse.ABSENT]: "var(--mantine-color-red-6)",
+    [RaidSubscriptionResponse.PRESENT]: "green.5",
+    [RaidSubscriptionResponse.LATE]: "yellow.5",
+    [RaidSubscriptionResponse.BENCH]: "dark.1",
+    [RaidSubscriptionResponse.ABSENT]: "red.5",
+}
+
+const UserResponse = (props: { subscription?: RaidSubscription }) => {
+    if (!props.subscription) {
+        return (
+            <Text size="xs" c="dimmed" fs="italic">
+                Pas encore répondu
+            </Text>
+        )
+    }
+
+    const { response, character } = props.subscription
+    return (
+        <Group gap={6} wrap="nowrap">
+            {character ? <SpecIcon spec={character.spec} size={16} /> : <ResponseIcon response={response} size={16} />}
+            <Text size="xs" fw={500} c={responseColors[response]}>
+                {character && <>{character.name} · </>}
+                {raidSubscriptionResponseLabels[response]}
+            </Text>
+        </Group>
+    )
 }
 
 export const RaidCard = (props: {
@@ -19,37 +39,24 @@ export const RaidCard = (props: {
     userSubscription?: RaidSubscription
     onClick: (raidId: number) => void
 }) => {
-    let icon: ReactNode
-    if (props.userSubscription) {
-        if (props.userSubscription.character) {
-            icon = <SpecIcon spec={props.userSubscription.character.spec} size={22} />
-        } else {
-            icon = <ResponseIcon response={props.userSubscription.response} size={22} />
-        }
-    }
-
-    const accent = props.userSubscription ? responseColors[props.userSubscription.response] : "transparent"
-
+    const date = dayjs(props.raid.date)
     return (
-        <Card
-            shadow="sm"
-            mb="md"
-            className="lap-card-hover"
-            style={{ borderLeft: `4px solid ${accent}` }}
-            onClick={() => props.onClick(props.raid.id)}
-        >
-            <Group justify="space-between" wrap="nowrap" align="flex-start">
-                <Title order={5}>{`${props.raid.name} ${props.raid.raidSize ?? ""}`}</Title>
-                {icon && <span className="lap-icon-frame">{icon}</span>}
-            </Group>
-            <Group gap={6} mt={4} wrap="nowrap">
-                <IconCalendarEvent size={14} color="var(--mantine-color-dimmed)" />
-                <Text size="sm" c="dimmed" tt="capitalize">
-                    {dayjs(props.raid.date).format("dddd DD MMMM YYYY · HH:mm")}
-                </Text>
+        <Card withBorder mb="sm" p="sm" className="lap-raid-card" onClick={() => props.onClick(props.raid.id)}>
+            <Group gap="sm" wrap="nowrap" align="flex-start">
+                <div className="lap-date-tile">
+                    <div className="lap-date-tile-month">{date.format("MMM")}</div>
+                    <div className="lap-date-tile-day">{date.format("D")}</div>
+                </div>
+                <div style={{ minWidth: 0 }}>
+                    <Title order={5}>{`${props.raid.name} ${props.raid.raidSize ?? ""}`}</Title>
+                    <Text size="xs" c="dimmed" tt="capitalize" mb={6}>
+                        {date.format("dddd HH:mm")}
+                    </Text>
+                    <UserResponse subscription={props.userSubscription} />
+                </div>
             </Group>
             {props.raid.comment && (
-                <Text mt="xs" size="sm">
+                <Text mt="xs" size="sm" c="dimmed">
                     {props.raid.comment}
                 </Text>
             )}

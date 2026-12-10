@@ -3,7 +3,6 @@
     "version": "0.1.0",
     "private": true,
     "dependencies": {
-        "@fontsource/cinzel": "^5.3.1",
         "@mantine/core": "^9.9.0",
         "@mantine/dates": "^9.9.0",
         "@mantine/hooks": "^9.9.0",

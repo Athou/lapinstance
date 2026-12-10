@@ -66,7 +66,7 @@ export const UsersPage = () => {
     return (
         <>
             <PageTitle>Joueurs</PageTitle>
-            <Card p={0}>
+            <Card withBorder p={0}>
                 <Table highlightOnHover striped verticalSpacing="sm" horizontalSpacing="md">
                     <Table.Thead>
                         <Table.Tr>

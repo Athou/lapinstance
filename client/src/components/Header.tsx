@@ -1,6 +1,5 @@
-import { ActionIcon, Box, Button, Container, Divider, Group, Title, Tooltip, UnstyledButton } from "@mantine/core"
-import { IconFlame, IconLogout, IconRefresh, IconUser, IconUsers } from "@tabler/icons-react"
-import type { ReactNode } from "react"
+import { ActionIcon, Box, Container, Divider, Group, Title, Tooltip, UnstyledButton } from "@mantine/core"
+import { IconLogout, IconRefresh } from "@tabler/icons-react"
 import { useMatch, useNavigate } from "react-router"
 import { UserRole } from "../api"
 import { useReconnect } from "../api/queries"
@@ -8,15 +7,10 @@ import { useSession } from "../hooks/useSession"
 import { notifySuccess } from "../notifications"
 import { Routes } from "../Routes"
 
-const NavButton = (props: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) => (
-    <Button
-        variant={props.active ? "light" : "subtle"}
-        color={props.active ? "gold" : "gray"}
-        leftSection={props.icon}
-        onClick={props.onClick}
-    >
+const NavButton = (props: { active: boolean; label: string; onClick: () => void }) => (
+    <UnstyledButton className="lap-nav-link" data-active={props.active || undefined} onClick={props.onClick}>
         {props.label}
-    </Button>
+    </UnstyledButton>
 )
 
 export const Header = () => {
@@ -35,23 +29,21 @@ export const Header = () => {
     return (
         <Box className="lap-header">
             <Container size="xl">
-                <Group justify="space-between" py="xs">
+                <Group justify="space-between" gap={0}>
                     <Group gap="xs">
                         <UnstyledButton onClick={() => navigate(Routes.raid.list.create({}))}>
-                            <Title order={3} className="lap-gold-text">
+                            <Title order={4} className="lap-logo">
                                 Lapinstance
                             </Title>
                         </UnstyledButton>
                         <Divider orientation="vertical" mx="xs" />
                         <NavButton
                             active={raidLinkActive}
-                            icon={<IconFlame size={16} />}
                             label="Raids"
                             onClick={() => navigate(Routes.raid.list.create({}))}
                         />
                         <NavButton
                             active={usersLinkActive}
-                            icon={<IconUsers size={16} />}
                             label="Joueurs"
                             onClick={() => navigate(Routes.user.list.create({}))}
                         />
@@ -73,7 +65,6 @@ export const Header = () => {
                         )}
                         <NavButton
                             active={profileLinkActive}
-                            icon={<IconUser size={16} />}
                             label={session.user.name}
                             onClick={() => navigate(Routes.profile.create({}))}
                         />

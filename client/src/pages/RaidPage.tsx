@@ -141,7 +141,7 @@ export const RaidPage = (props: { raidId: number }) => {
                 </Group>
             </Group>
 
-            <Card mb="md" p="lg">
+            <Card withBorder mb="md">
                 {raid.comment && (
                     <Text mb="md" c="dimmed">
                         {raid.comment}
@@ -156,7 +156,7 @@ export const RaidPage = (props: { raidId: number }) => {
                 />
             </Card>
 
-            <Card mb="md" p="lg">
+            <Card withBorder mb="md">
                 {impersonatedUserCharacters.length === 0 ? (
                     <Text>
                         Pour participer à ce raid, crée un personnage sur ta{" "}
