@@ -219,7 +219,6 @@ export interface Raid extends AbstractModel {
     discordTextChannelId: string;
     formattedDate?: string;
     name: string;
-    raidSize?: number;
 }
 
 export interface RaidParticipant extends AbstractModel {
@@ -245,7 +244,6 @@ export interface SaveRaidRequest {
     date: DateAsNumber;
     name: string;
     raidId?: number;
-    raidSize?: number;
     raidTextChannelId: string;
 }
 

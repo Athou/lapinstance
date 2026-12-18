@@ -18,7 +18,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +66,6 @@ public class RaidController {
         raid.setComment(req.getComment());
         raid.setDate(req.getDate());
         raid.setName(req.getName().strip());
-        raid.setRaidSize(req.getRaidSize());
         raid.setDiscordTextChannelId(req.getRaidTextChannelId());
         return raidService.save(raid);
     }
@@ -133,9 +131,6 @@ public class RaidController {
         @NotBlank
         @JsonProperty(required = true)
         private String name;
-
-        /** max number of participants, optional */
-        @Positive @JsonProperty private Integer raidSize;
 
         @NotNull
         @JsonProperty(required = true)

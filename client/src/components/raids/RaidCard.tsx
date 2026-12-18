@@ -48,7 +48,7 @@ export const RaidCard = (props: {
                     <div className="lap-date-tile-day">{date.format("D")}</div>
                 </div>
                 <div style={{ minWidth: 0 }}>
-                    <Title order={5}>{`${props.raid.name} ${props.raid.raidSize ?? ""}`}</Title>
+                    <Title order={5}>{props.raid.name}</Title>
                     <Text size="xs" c="dimmed" tt="capitalize" mb={6}>
                         {date.format("dddd HH:mm")}
                     </Text>

@@ -35,9 +35,6 @@ public class Raid extends AbstractModel {
     @JsonProperty(required = true)
     private String name;
 
-    /** max number of participants */
-    @JsonProperty private Integer raidSize;
-
     private String discordMessageId;
 
     @NotNull

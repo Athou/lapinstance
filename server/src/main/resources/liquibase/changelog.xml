@@ -114,4 +114,8 @@
 		</addColumn>
 	</changeSet>
 
+	<changeSet author="Athou" id="drop-raid-size">
+		<dropColumn tableName="RAIDS" columnName="raid_size" />
+	</changeSet>
+
 </databaseChangeLog>

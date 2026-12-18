@@ -26,30 +26,15 @@ class RaidControllerTests {
     }
 
     @Test
-    void saveRaidWithNameAndSize() throws Exception {
-        saveRaid("{\"name\": \" Raid test \", \"raidSize\": 12, \"date\": 1796598000000, \"raidTextChannelId\": \"0\"}")
+    void saveRaidStripsName() throws Exception {
+        saveRaid("{\"name\": \" Raid test 25 \", \"date\": 1796598000000, \"raidTextChannelId\": \"0\"}")
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.name").value("Raid test"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.raidSize").value(12));
-    }
-
-    @Test
-    void saveRaidWithoutSize() throws Exception {
-        saveRaid("{\"name\": \"Raid test\", \"date\": 1796598000000, \"raidTextChannelId\": \"0\"}")
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.name").value("Raid test"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.raidSize").doesNotExist());
+                .andExpect(MockMvcResultMatchers.jsonPath("$.name").value("Raid test 25"));
     }
 
     @Test
     void saveRaidWithBlankNameIsRejected() throws Exception {
         saveRaid("{\"name\": \"  \", \"date\": 1796598000000, \"raidTextChannelId\": \"0\"}")
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
-    }
-
-    @Test
-    void saveRaidWithZeroSizeIsRejected() throws Exception {
-        saveRaid("{\"name\": \"Raid test\", \"raidSize\": 0, \"date\": 1796598000000, \"raidTextChannelId\": \"0\"}")
                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
     }
 

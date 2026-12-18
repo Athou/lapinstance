@@ -98,9 +98,7 @@ export const RaidPage = (props: { raidId: number }) => {
     return (
         <>
             <Group justify="space-between" align="flex-start">
-                <PageTitle subtitle={dayjs(raid.date).format("dddd DD MMMM YYYY · HH:mm")}>
-                    {`${raid.name} ${raid.raidSize ?? ""}`}
-                </PageTitle>
+                <PageTitle subtitle={dayjs(raid.date).format("dddd DD MMMM YYYY · HH:mm")}>{raid.name}</PageTitle>
                 <Group gap="xs">
                     <RaidParticipantsCopyButton subscriptions={participants} />
                     {session.hasRole(UserRole.ADMIN) && (

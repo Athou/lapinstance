@@ -20,7 +20,7 @@ export const RaidCalendar = (props: { raids: Raid[]; resets: RaidReset[]; onRaid
         const payload: EventPayload = { type: "raid", raid }
         return {
             id: `raid-${raid.id}`,
-            title: `${dayjs(raid.date).format("HH:mm")} ${raid.name}${raid.raidSize ? ` ${raid.raidSize}` : ""}`,
+            title: `${dayjs(raid.date).format("HH:mm")} ${raid.name}`,
             start: new Date(raid.date),
             end: dayjs(raid.date).endOf("day").toDate(),
             color: "gold",

@@ -38,11 +38,7 @@ public class DiscordEmbedService {
         EmbedBuilder eb = new EmbedBuilder();
         eb.setColor(Color.BLACK);
 
-        String title = raid.getName();
-        if (raid.getRaidSize() != null) {
-            title += " " + raid.getRaidSize();
-        }
-        eb.setTitle(title, raidUrl);
+        eb.setTitle(raid.getName(), raidUrl);
 
         String desc = raid.getFormattedDate();
         if (!Strings.isNullOrEmpty(raid.getComment())) {
